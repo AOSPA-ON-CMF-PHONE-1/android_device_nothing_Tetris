@@ -33,6 +33,7 @@ PRODUCT_PACKAGES += \
 # API
 BOARD_SHIPPING_API_LEVEL := 34
 PRODUCT_SHIPPING_API_LEVEL := 34
+TARGET_BOARD_PLATFORM := mt6878
 
 # Audio
 $(call soong_config_set_bool,android_hardware_audio,skip_speaker_layout_channel_mask_field,true)
@@ -161,10 +162,7 @@ PRODUCT_PACKAGES += \
     android.hardware.health-service.mediatek \
     android.hardware.health-service.mediatek-recovery
 
-$(call soong_config_set,lineage_health,charging_control_charging_path,/proc/charger/usb_charger_en)
 
-PRODUCT_PACKAGES += \
-    vendor.lineage.health-service.default
 
 # Init
 PRODUCT_PACKAGES += \
@@ -206,11 +204,7 @@ PRODUCT_PACKAGES += \
     vendor.mediatek.hardware.lbs@1.0.vendor
 
 # LiveDisplay
-PRODUCT_PACKAGES += \
-    vendor.lineage.livedisplay-service.sysfs
 
-$(call soong_config_set_bool,livedisplay_sysfs,enable_se,true)
-$(call soong_config_set,livedisplay_sysfs,se_path,/sys/panel_feature/hbm_mode)
 
 # Logtag
 PRODUCT_SYSTEM_PROPERTIES += \
@@ -254,12 +248,6 @@ PRODUCT_PACKAGES += \
 PRODUCT_PACKAGES += \
     NcmTetheringOverlay
 
-PRODUCT_PACKAGES += \
-    LineageApertureResTarget \
-    LineageSDKResTarget \
-    LineageSettingsProviderResTarget \
-    LineageSettingsResTarget \
-    LineageSystemUIResTarget
 
 # Page size
 PRODUCT_NO_BIONIC_PAGE_SIZE_MACRO := true
