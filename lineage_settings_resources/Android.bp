@@ -1,0 +1,8 @@
+// Compatibility shim for device applications that were written against the
+// old Lineage settings resource library. Current AOSPA trees no longer ship
+// the legacy hardware/lineage/compat makefile; these applications only need
+// the library dependency and provide their own resources.
+android_library {
+    name: "org.lineageos.settings.resources",
+    min_sdk_version: "29",
+}
