@@ -197,8 +197,9 @@ PRODUCT_PACKAGES += \
 PRODUCT_COPY_FILES += \
     $(LOCAL_PATH)/init/init.recovery.mt6878.rc:$(TARGET_COPY_OUT_RECOVERY)/root/init.recovery.mt6878.rc
 
-# IMS compatibility
-$(call inherit-product, hardware/lineage/compat/frameworks/compat.mk)
+# IMS compatibility. Newer AOSPA/Lineage compatibility trees provide the
+# libraries directly in Android.bp and no longer ship this legacy makefile.
+$(call inherit-product-if-exists, hardware/lineage/compat/frameworks/compat.mk)
 
 # Kernel
 $(call inherit-product, device/nothing/Tetris-kernel/kernel.mk)
@@ -344,6 +345,20 @@ PRODUCT_SOONG_NAMESPACES += \
     hardware/mediatek \
     hardware/mediatek/libmtkperf_client \
     hardware/mediatek/wlan/wifi_hal
+
+# This legacy alarm app requires generated in-tree kernel headers. Tetris uses
+# the shipped GKI and does not install the app, so do not scan that subtree.
+PRODUCT_SOURCE_ROOT_DIRS += \
+    -hardware/mediatek/packages/PowerOffAlarm \
+    -hardware/qcom/bootctrl
+PRODUCT_SOURCE_ROOT_DIRS += \
+    -vendor/qcom/opensource/dataservices \
+    -vendor/qcom/opensource/libvmmem \
+    -vendor/qcom/opensource/recovery-ext \
+    -vendor/qcom/opensource/data-ipa-cfg-mgr \
+    -vendor/qcom/opensource/data-ipa-cfg-mgr-legacy \
+    -vendor/qcom/opensource/thermal-hal \
+    -vendor/qcom/common/vendor
 
 # Thermal
 PRODUCT_PACKAGES += \
