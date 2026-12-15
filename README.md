@@ -24,10 +24,13 @@ Camera   | 50 MP main, 16 MP front
 
 ## Kernel sources
 
-The kernel and modules are built inline with Kleaf. For a fresh checkout, copy
-`manifests/tetris-kernel-platform.xml` to
-`.repo/local_manifests/tetris-kernel-platform.xml` before syncing. It selects the
-three Tetris kernel repositories and the official LineageOS 6.1 build tooling.
-Existing checkouts should merge these project paths into their local manifests
-without discarding local kernel changes. The old `Tetris-kernel` prebuilt project
-is no longer used. The signed DTBO remains in `prebuilts/dtbo.img`.
+The ROM build uses the prebuilt kernel and matching modules from
+`AOSPA-ON-CMF-PHONE-1/android_device_nothing_Tetris-kernel` (`calcite`), synced at
+`device/nothing/Tetris-kernel`. The full build manifest is
+`AOSPA-ON-CMF-PHONE-1/android_manifest` (`local_manifests/Tetris.xml`), which also
+syncs the Linux 6.1 kernel source, MT6878 kernel modules, and
+`AOSPA-ON-CMF-PHONE-1/android_kernel_device_modules_6.1_nothing_mt6878`
+(`calcite`) under `kernel/platform/kernel-6.1` for kernel rebuilds.
+`manifests/tetris-kernel-platform.xml` defines that kernel source platform
+without the rest of the device manifest. The signed DTBO remains in
+`prebuilts/dtbo.img`.

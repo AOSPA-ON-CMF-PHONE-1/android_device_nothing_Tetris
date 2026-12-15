@@ -1,17 +1,111 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <manifest>
-  <include name="manifests/snippets/kernel-6.1.xml" />
-  <remove-project name="kernel/common" path="kernel/platform/kernel-6.1/common" />
   <project path="kernel/platform/kernel-6.1/common" name="kernel/common"
            revision="android14-6.1-2026-09" remote="aosp" clone-depth="1" />
-  <remote name="tetris-kernel-github" fetch="https://github.com/" />
+
+  <!-- Linux 6.1 Klein/Kleaf build tooling -->
+  <project path="kernel/platform/kernel-6.1/build/kernel" name="kernel/build"
+           revision="main-kernel-build-2023" remote="aosp"
+           groups="kernel-platform,kernel-platform-61">
+    <linkfile src="kleaf/bazel.sh" dest="kernel/platform/kernel-6.1/tools/bazel" />
+    <linkfile src="kleaf/bazel.WORKSPACE" dest="kernel/platform/kernel-6.1/WORKSPACE" />
+    <linkfile src="build_test.sh" dest="kernel/platform/kernel-6.1/build/build_test.sh" />
+    <linkfile src="config.sh" dest="kernel/platform/kernel-6.1/build/config.sh" />
+  </project>
+
+  <project path="kernel/platform/kernel-6.1/kernel/configs" name="kernel/configs"
+           revision="main" upstream="main" dest-branch="main" remote="aosp"
+           groups="kernel-platform,kernel-platform-61" />
+
+  <project path="kernel/platform/kernel-6.1/common-modules/virtual-device"
+           name="kernel/common-modules/virtual-device"
+           revision="529e4edbd01fb9d7c8ace1d006e0976145dcd728"
+           upstream="android14-6.1" dest-branch="android14-6.1" remote="aosp"
+           groups="kernel-platform,kernel-platform-61" />
+
+  <project path="kernel/platform/kernel-6.1/common-modules/wonder"
+           name="kernel/common-modules/wonder"
+           revision="00da481edf6694757fac6db43b8306b26d24042f"
+           upstream="android14-6.1" dest-branch="android14-6.1" remote="aosp"
+           groups="kernel-platform,kernel-platform-61" />
+
+  <project path="kernel/platform/kernel-6.1/prebuilts/clang/host/linux-x86"
+           name="platform/prebuilts/clang/host/linux-x86"
+           clone-depth="1" revision="main-kernel-build-2023" remote="aosp"
+           groups="kernel-platform,kernel-platform-61" />
+
+  <project path="kernel/platform/kernel-6.1/prebuilts/gcc/linux-x86/host/x86_64-linux-glibc2.17-4.8"
+           name="platform/prebuilts/gcc/linux-x86/host/x86_64-linux-glibc2.17-4.8"
+           clone-depth="1" revision="main-kernel-build-2023" remote="aosp"
+           groups="kernel-platform,kernel-platform-61" />
+
+  <project path="kernel/platform/kernel-6.1/prebuilts/build-tools"
+           name="platform/prebuilts/build-tools"
+           clone-depth="1" revision="main-kernel-build-2023" remote="aosp"
+           groups="kernel-platform,kernel-platform-61" />
+
+  <project path="kernel/platform/kernel-6.1/prebuilts/clang-tools"
+           name="platform/prebuilts/clang-tools"
+           clone-depth="1" revision="main-kernel-build-2023" remote="aosp"
+           groups="kernel-platform,kernel-platform-61" />
+
+  <project path="kernel/platform/kernel-6.1/prebuilts/kernel-build-tools"
+           name="kernel/prebuilts/build-tools"
+           clone-depth="1" revision="main-kernel-build-2023" remote="aosp"
+           groups="kernel-platform,kernel-platform-61" />
+
+  <project path="kernel/platform/kernel-6.1/tools/mkbootimg"
+           name="platform/system/tools/mkbootimg"
+           revision="main-kernel-build-2023" remote="aosp"
+           groups="kernel-platform,kernel-platform-61" />
+
+  <project path="kernel/platform/kernel-6.1/prebuilts/bazel/linux-x86_64"
+           name="platform/prebuilts/bazel/linux-x86_64"
+           clone-depth="1" revision="main-kernel-build-2023" remote="aosp"
+           groups="kernel-platform,kernel-platform-61" />
+
+  <project path="kernel/platform/kernel-6.1/prebuilts/jdk/jdk11"
+           name="platform/prebuilts/jdk/jdk11"
+           clone-depth="1" revision="main-kernel-build-2023" remote="aosp"
+           groups="kernel-platform,kernel-platform-61" />
+
+  <project path="kernel/platform/kernel-6.1/prebuilts/ndk-r23"
+           name="toolchain/prebuilts/ndk/r23"
+           clone-depth="1" revision="main-kernel-build-2023" remote="aosp"
+           groups="kernel-platform,kernel-platform-61" />
+
+  <project path="kernel/platform/kernel-6.1/external/bazel-skylib"
+           name="platform/external/bazel-skylib"
+           revision="main-kernel-build-2023" remote="aosp"
+           groups="kernel-platform,kernel-platform-61" />
+
+  <project path="kernel/platform/kernel-6.1/build/bazel_common_rules"
+           name="platform/build/bazel_common_rules"
+           revision="main-kernel-build-2023" remote="aosp"
+           groups="kernel-platform,kernel-platform-61" />
+
+  <project path="kernel/platform/kernel-6.1/external/stardoc"
+           name="platform/external/stardoc"
+           revision="main-kernel-build-2023" remote="aosp"
+           groups="kernel-platform,kernel-platform-61" />
+
+  <project path="kernel/platform/kernel-6.1/external/python/absl-py"
+           name="platform/external/python/absl-py"
+           revision="main-kernel-build-2023" remote="aosp"
+           groups="kernel-platform,kernel-platform-61" />
+
+  <!-- NOTHING MT6878 KERNEL SOURCE -->
   <project path="kernel/platform/kernel-6.1/vendor/nothing/mt6878"
            name="anshumanahirwar/android_kernel_6.1_nothing_mt6878"
-           revision="refs/heads/lineage-24.0" remote="tetris-kernel-github" />
+           revision="lineage-24.0" remote="github" />
+
+  <!-- MT6878 DEVICE MODULES -->
   <project path="kernel/platform/kernel-6.1/vendor/nothing/mt6878-device-modules"
-           name="anshumanahirwar/android_kernel_device_modules_6.1_nothing_mt6878"
-           revision="refs/heads/lineage-24.0" remote="tetris-kernel-github" />
+           name="AOSPA-ON-CMF-PHONE-1/android_kernel_device_modules_6.1_nothing_mt6878"
+           revision="calcite" remote="github" />
+
+  <!-- MT6878 KERNEL MODULES -->
   <project path="kernel/platform/kernel-6.1/vendor/nothing/mt6878-modules"
            name="anshumanahirwar/android_kernel_modules_nothing_mt6878"
-           revision="refs/heads/lineage-24.0" remote="tetris-kernel-github" />
+           revision="lineage-24.0" remote="github" />
 </manifest>
