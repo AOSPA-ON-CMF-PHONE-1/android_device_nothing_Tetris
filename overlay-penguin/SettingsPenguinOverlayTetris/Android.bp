@@ -1,0 +1,4 @@
+runtime_resource_overlay {
+    name: "SettingsPenguinOverlayTetris",
+    product_specific: true,
+}

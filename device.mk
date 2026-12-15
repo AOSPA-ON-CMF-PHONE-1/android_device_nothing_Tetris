@@ -428,3 +428,7 @@ TARGET_FACE_UNLOCK_SUPPORTED := true
 # Viper4Android FX
 $(call inherit-product, packages/apps/ViPER4AndroidFX/config.mk)
 
+
+# PenguinOS: Tetris maintainer overlay
+PRODUCT_PACKAGES += \
+    SettingsPenguinOverlayTetris
