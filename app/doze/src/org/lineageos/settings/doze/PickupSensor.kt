@@ -43,7 +43,7 @@ class PickupSensor(
                     entryTimestamp = SystemClock.elapsedRealtime()
                     if (Utils.isPickUpSetToWake(context)) {
                         wakeLock.acquire(WAKELOCK_TIMEOUT_MS)
-                        powerManager.wakeUpWithProximityCheck(
+                        powerManager.wakeUp(
                             SystemClock.uptimeMillis(),
                             PowerManager.WAKE_REASON_GESTURE,
                             TAG,

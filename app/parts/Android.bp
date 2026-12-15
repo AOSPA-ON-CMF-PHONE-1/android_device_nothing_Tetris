@@ -8,7 +8,6 @@ android_app {
     privileged: true,
     system_ext_specific: true,
     static_libs: [
-        "org.lineageos.settings.resources",
         "androidx.core_core",
         "androidx.core_core-ktx",
         "androidx.compose.runtime_runtime",

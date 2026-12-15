@@ -1,0 +1,10 @@
+# Qualcomm-named sysfs labels used by AOSPA's vendor policy (vendor/aospa/sepolicy/vendor).
+# Declared so the policy compiles on MediaTek.
+type vendor_sysfs_battery_supply, sysfs_type, fs_type;
+type vendor_sysfs_usb_supply, sysfs_type, fs_type;
+
+# CLO wpa_supplicant also registers Qualcomm's vendor extension.
+# Unlabelled, servicemanager refuses it and the supplicant exits, so Wi-Fi never starts.
+type hal_wifi_supplicant_qti_service, hal_service_type, service_manager_type;
+hal_attribute_service(hal_wifi_supplicant, hal_wifi_supplicant_qti_service)
+vendor_internal_prop(vendor_power_prop)

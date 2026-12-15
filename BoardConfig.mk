@@ -65,18 +65,27 @@ BOARD_INCLUDE_DTB_IN_BOOTIMG := true
 BOARD_USES_GENERIC_KERNEL_IMAGE := true
 
 BOARD_KERNEL_IMAGE_NAME := Image.lz4
-TARGET_KERNEL_PLATFORM_TARGET := mt6878
-TARGET_KERNEL_SOURCE := vendor/nothing/mt6878-device-modules
-TARGET_KERNEL_VERSION := 6.1
-TARGET_KERNEL_CLANG_VERSION := r596125
-TARGET_KERNEL_BAZEL_FLAGS = --nokmi_symbol_list_violations_check \
-    --user_clang_toolchain=$(abspath $(TARGET_KERNEL_CLANG_PATH))
 
-# Kernel modules
-BOARD_VENDOR_KERNEL_MODULES_LOAD := $(strip $(shell cat $(DEVICE_PATH)/modules.load))
-BOARD_VENDOR_RAMDISK_KERNEL_MODULES_LOAD := $(strip $(shell cat $(DEVICE_PATH)/modules.load.vendor_boot))
-BOARD_VENDOR_RAMDISK_RECOVERY_KERNEL_MODULES_LOAD := $(strip $(shell cat $(DEVICE_PATH)/modules.load.recovery))
-BOOT_KERNEL_MODULES := $(sort $(BOARD_VENDOR_RAMDISK_KERNEL_MODULES_LOAD) $(BOARD_VENDOR_RAMDISK_RECOVERY_KERNEL_MODULES_LOAD))
+# Kernel (prebuilt)
+# AOSPA's QCOM kernel task cannot build this MediaTek kernel, so consume the
+# Lineage Tetris prebuilt Image and its matching modules (same pattern as the
+# MT6878 malachite AOSPA bringup).
+TARGET_KERNEL_SOURCE := device/nothing/Tetris-kernel/kernel-headers
+TARGET_KERNEL_CONFIG := gki_defconfig
+TARGET_FORCE_PREBUILT_KERNEL := true
+TARGET_PREBUILT_KERNEL := device/nothing/Tetris-kernel/Image
+BUILD_BROKEN_ELF_PREBUILT_PRODUCT_COPY_FILES := true
+BOARD_PREBUILT_DTBIMAGE_DIR := device/nothing/Tetris-kernel/dtbs
+
+# Kernel modules (rebuilt, matching the prebuilt kernel)
+BOARD_SYSTEM_KERNEL_MODULES := $(wildcard device/nothing/Tetris-kernel/system_dlkm/*.ko)
+BOARD_SYSTEM_KERNEL_MODULES_LOAD := $(strip $(shell sed 's/\#.*//' device/nothing/Tetris-kernel/system_dlkm/modules.load))
+BOARD_VENDOR_KERNEL_MODULES := $(wildcard device/nothing/Tetris-kernel/vendor_dlkm/*.ko)
+BOARD_VENDOR_KERNEL_MODULES_LOAD := $(strip $(shell sed 's/\#.*//' device/nothing/Tetris-kernel/vendor_dlkm/modules.load))
+BOARD_VENDOR_RAMDISK_KERNEL_MODULES := $(wildcard device/nothing/Tetris-kernel/vendor_boot/*.ko)
+BOARD_VENDOR_RAMDISK_KERNEL_MODULES_LOAD := $(strip $(shell sed 's/\#.*//' device/nothing/Tetris-kernel/vendor_boot/modules.load))
+BOARD_VENDOR_RAMDISK_RECOVERY_KERNEL_MODULES_LOAD := $(strip $(shell sed 's/\#.*//' device/nothing/Tetris-kernel/vendor_boot/modules.load.recovery))
+BOOT_KERNEL_MODULES := $(BOARD_VENDOR_RAMDISK_RECOVERY_KERNEL_MODULES_LOAD) $(BOARD_VENDOR_RAMDISK_KERNEL_MODULES_LOAD)
 
 # Partitions
 AB_OTA_PARTITIONS += \
@@ -105,7 +114,19 @@ BOARD_FLASH_BLOCK_SIZE := $(BOARD_KERNEL_PAGESIZE)
 BOARD_INIT_BOOT_IMAGE_PARTITION_SIZE := $(BOARD_DTBOIMG_PARTITION_SIZE)
 BOARD_VENDOR_BOOTIMAGE_PARTITION_SIZE := $(BOARD_BOOTIMAGE_PARTITION_SIZE)
 
--include vendor/lineage/config/BoardConfigReservedSize.mk
+# Reserved partition size (Lineage/AOSPA)
+# Reserved partition sizes (AOSPA/vanilla friendly defaults)
+ifneq ($(WITH_GMS),true)
+BOARD_PRODUCTIMAGE_EXTFS_INODE_COUNT ?= -1
+BOARD_PRODUCTIMAGE_PARTITION_RESERVED_SIZE ?= 1258291200
+BOARD_SYSTEMIMAGE_EXTFS_INODE_COUNT ?= -1
+BOARD_SYSTEMIMAGE_PARTITION_RESERVED_SIZE ?= 1258291200
+BOARD_SYSTEM_EXTIMAGE_EXTFS_INODE_COUNT ?= -1
+BOARD_SYSTEM_EXTIMAGE_PARTITION_RESERVED_SIZE ?= 629145600
+endif
+BOARD_VENDORIMAGE_PARTITION_RESERVED_SIZE ?= 314572800
+BOARD_ODMIMAGE_PARTITION_RESERVED_SIZE ?= 314572800
+-include vendor/aospa/target/config/BoardConfigReservedSize.mk
 
 BOARD_SUPER_PARTITION_SIZE := 9663676416
 BOARD_SUPER_PARTITION_GROUPS := nothing_dynamic_partitions
@@ -216,3 +237,9 @@ WIFI_FEATURE_SUPPLICANT_11AX := true
 
 # Inherit the proprietary files BoardConfig
 include vendor/nothing/Tetris/BoardConfigVendor.mk
+
+# AOSPA: framework matrix entries for HALs only Lineage's matrix lists
+DEVICE_FRAMEWORK_COMPATIBILITY_MATRIX_FILE += $(DEVICE_PATH)/configs/vintf/framework_compatibility_matrix_aospa.xml
+
+# CLO/AOSPA (Penguin OS): fixes outside the device tree, re-applied on every build
+TETRIS_CLO_PATCHED := $(shell bash device/nothing/Tetris/patches/apply-clo.sh)

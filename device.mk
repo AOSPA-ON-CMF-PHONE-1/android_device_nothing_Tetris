@@ -3,6 +3,27 @@
 # SPDX-License-Identifier: Apache-2.0
 #
 
+# AOSPA/MTK: prevent device/qcom/common from pulling Qualcomm components.
+TARGET_BOARD_PLATFORM := mt6878
+TARGET_COMMON_QTI_COMPONENTS :=
+
+# Exclude duplicate kernel-platform 6.1 soong/prebuilt modules (conflict with top-level prebuilts/configs)
+PRODUCT_SOURCE_ROOT_DIRS += \
+    -kernel/platform/kernel-6.1/prebuilts \
+    -kernel/platform/kernel-6.1/tools \
+    -kernel/platform/kernel-6.1/kernel/configs \
+    -hardware/mediatek/packages/PowerOffAlarm \
+    -vendor/qcom/common/vendor \
+    -vendor/qcom/opensource/dataservices \
+    -vendor/qcom/opensource/libvmmem \
+    -vendor/qcom/opensource/recovery-ext \
+    -vendor/qcom/opensource/data-ipa-cfg-mgr \
+    -vendor/qcom/opensource/thermal-hal \
+    -hardware/mediatek/aidl/gadget \
+    -hardware/mediatek/aidl/thermal \
+    -hardware/qcom/bootctrl \
+    -hardware/dolby/shim
+
 # AAPT
 PRODUCT_AAPT_CONFIG := normal
 PRODUCT_AAPT_PREF_CONFIG := xxhdpi
@@ -197,7 +218,8 @@ PRODUCT_COPY_FILES += \
     $(LOCAL_PATH)/init/init.recovery.mt6878.rc:$(TARGET_COPY_OUT_RECOVERY)/root/init.recovery.mt6878.rc
 
 # IMS compatibility
-$(call inherit-product, hardware/lineage/compat/frameworks/compat.mk)
+# Lineage compat (present in this tree)
+-include hardware/lineage/compat/frameworks/compat.mk
 
 # Keymint
 PRODUCT_PACKAGES += \
@@ -387,6 +409,11 @@ PRODUCT_COPY_FILES += \
     frameworks/native/data/etc/android.hardware.wifi.passpoint.xml:$(TARGET_COPY_OUT_VENDOR)/etc/permissions/android.hardware.wifi.passpoint.xml \
     frameworks/native/data/etc/android.hardware.wifi.rtt.xml:$(TARGET_COPY_OUT_VENDOR)/etc/permissions/android.hardware.wifi.rtt.xml \
     frameworks/native/data/etc/android.hardware.wifi.xml:$(TARGET_COPY_OUT_VENDOR)/etc/permissions/android.hardware.wifi.xml
+
+# Kernel: AOSPA does not install the prebuilt kernel through Lineage's kernel
+# task, so do it here (same as the MT6878 malachite AOSPA bringup).
+PRODUCT_COPY_FILES += \
+    device/nothing/Tetris-kernel/Image:kernel
 
 # Inherit the proprietary files makefile
 $(call inherit-product, vendor/nothing/Tetris/Tetris-vendor.mk)
