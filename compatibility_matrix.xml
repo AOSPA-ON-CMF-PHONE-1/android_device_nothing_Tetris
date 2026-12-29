@@ -34,4 +34,11 @@
             <instance>default</instance>
         </interface>
     </hal>
+    <hal format="aidl" optional="true">
+        <name>vendor.nothing.hardware.udfps</name>
+        <interface>
+            <name>IIllumination</name>
+            <instance>default</instance>
+        </interface>
+    </hal>
 </compatibility-matrix>
