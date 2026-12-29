@@ -140,12 +140,12 @@ class OrgUpdatesDomainTest {
         val config = OrgConfigResolver.resolve(
             OrgConfigResolver.RawConfigInputs(
                 propGithubOrg = "AOSPA-ON-CMF-PHONE-1",
-                propOwnerName = "Permanent Org Owner",
+                propOwnerName = "Permanent%20Org%20Owner",
                 propOwnerGithub = "https://github.com/PermanentOwner",
-                propOwnerBio = "Org founder bio",
-                propDeviceMaintainer = "Different Device Maintainer",
-                propDeviceName = "CMF Phone 1",
-                propRomVersion = "17.1.1 Unofficial",
+                propOwnerBio = "Org%20founder%20bio",
+                propDeviceMaintainer = "Different%20Device%20Maintainer",
+                propDeviceName = "CMF%20Phone%201",
+                propRomVersion = "17.1.1%20Unofficial",
                 resGithubOrg = "FallbackOrg",
                 resOwnerName = "Fallback Owner",
                 resOwnerGithub = "FallbackOwner",

@@ -120,5 +120,8 @@ object OrgConfigResolver {
     }
 
     private fun firstNonBlank(vararg values: String?): String =
-        values.firstOrNull { !it.isNullOrBlank() }?.trim().orEmpty()
+        values.firstOrNull { !it.isNullOrBlank() }
+            ?.replace("%20", " ")
+            ?.trim()
+            .orEmpty()
 }

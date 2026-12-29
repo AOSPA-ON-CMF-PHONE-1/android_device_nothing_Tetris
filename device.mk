@@ -142,11 +142,11 @@ $(call inherit-product, hardware/dolby/dolby.mk)
 PRODUCT_PACKAGES += \
     DolbyAtmos
 
-# Device controls
+# Device controls & Organization Live Updates
 PRODUCT_PACKAGES += \
-    TetrisParts
+    TetrisParts \
+    OrgUpdates
 
-# Organization & ROM Live Updates system app (maintained strictly inside device tree)
 $(call inherit-product, device/nothing/Tetris/org_updates.mk)
 
 # DRM
