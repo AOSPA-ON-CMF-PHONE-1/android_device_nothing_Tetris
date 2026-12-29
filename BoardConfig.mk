@@ -223,6 +223,10 @@ WIFI_FEATURE_SUPPLICANT_11AX := true
 # Inherit the proprietary files BoardConfig
 include vendor/nothing/Tetris/BoardConfigVendor.mk
 
+# Touch gestures (FT3519 shared gesture_mode node for DT2W + ST2W)
+TARGET_TAP_TO_WAKE_NODE := /proc/touchpanel/gesture_mode
+TARGET_POWER_FEATURE_EXT_LIB := //device/nothing/Tetris:libpowerfeature_ext_tetris
+
 # Nothing Camera sepolicy (standalone vendor/nothing/camera)
 -include vendor/nothing/camera/camera-board.mk
 

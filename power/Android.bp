@@ -25,3 +25,14 @@ rust_test {
     defaults: ["libpower_ext_tetris-defaults"],
     test_suites: ["general-tests"],
 }
+
+cc_library_static {
+    name: "libpowerfeature_ext_tetris",
+    vendor: true,
+    srcs: ["power_feature_ext.cpp"],
+    shared_libs: [
+        "libbase",
+        "liblog",
+        "vendor.aospa.power-V1-ndk",
+    ],
+}

@@ -209,6 +209,8 @@ on post-fs-data
     chmod 0666 /proc/touchpanel/diff_mode
     chown system system /proc/touchpanel/fod_mode
     chmod 0666 /proc/touchpanel/fod_mode
+    chown system system /proc/touchpanel/gesture_mode
+    chmod 0666 /proc/touchpanel/gesture_mode
     chown system system /proc/touchpanel/fts_gesture_mode
     chmod 0666 /proc/touchpanel/fts_gesture_mode
     chown system system /proc/touchpanel/fts_gesture_point
@@ -239,6 +241,10 @@ on post-fs-data
     chmod 0666 /sys/bus/i2c/devices/2-0038/fts_gesture_fod_pressed
     chown system system /sys/bus/i2c/devices/2-0038/fts_gesture_single_tap_pressed
     chmod 0666 /sys/bus/i2c/devices/2-0038/fts_gesture_single_tap_pressed
+    chown system system /sys/devices/platform/soc/11c22000.i2c/i2c-2/2-0038/fts_gesture_mode
+    chmod 0666 /sys/devices/platform/soc/11c22000.i2c/i2c-2/2-0038/fts_gesture_mode
+    chown system system /sys/bus/i2c/devices/2-0038/fts_gesture_mode
+    chmod 0666 /sys/bus/i2c/devices/2-0038/fts_gesture_mode
 
 # -----------------------
 # Add by MTK
@@ -764,7 +770,7 @@ on boot
     chmod 0666 /sys/class/leds/vibrator_nt/activate
     chown system system /sys/class/leds/vibrator_nt/activate
     chmod 0666 /sys/class/leds/vibrator_nt/brightness
-    chown system system /sys/class/leds/vibrator_nt5f/brightness
+    chown system system /sys/class/leds/vibrator_nt/brightness
     chmod 0666 /sys/class/leds/vibrator_nt/duration
     chown system system /sys/class/leds/vibrator_nt/duration
     chmod 0666 /sys/class/leds/vibrator_nt/f0
@@ -776,7 +782,7 @@ on boot
     chmod 0666 /sys/class/leds/vibrator_nt/ram_save
     chown system system /sys/class/leds/vibrator_nt/ram_save
     chmod 0666 /sys/class/leds/vibrator_nt/cali
-    chown system system /sys/class/leds/vibrator_nt/calicali
+    chown system system /sys/class/leds/vibrator_nt/cali
     chmod 0666 /sys/class/leds/vibrator_nt/index
     chown system system /sys/class/leds/vibrator_nt/index
     chmod 0666 /sys/class/leds/vibrator_nt/reset
@@ -820,6 +826,10 @@ on boot
     chmod 0666 /sys/bus/i2c/devices/2-0038/fts_gesture_fod_pressed
     chown system system /sys/bus/i2c/devices/2-0038/fts_gesture_single_tap_pressed
     chmod 0666 /sys/bus/i2c/devices/2-0038/fts_gesture_single_tap_pressed
+    chown system system /sys/devices/platform/soc/11c22000.i2c/i2c-2/2-0038/fts_gesture_mode
+    chmod 0666 /sys/devices/platform/soc/11c22000.i2c/i2c-2/2-0038/fts_gesture_mode
+    chown system system /sys/bus/i2c/devices/2-0038/fts_gesture_mode
+    chmod 0666 /sys/bus/i2c/devices/2-0038/fts_gesture_mode
 
     # gauge symbolic
     symlink /sys/devices/platform/soc/11280000.i2c/i2c-5/5-0034/11280000.i2c:mt6375@34:mtk-gauge /dev/gauge
@@ -1080,9 +1090,18 @@ on property:dev.mnt.blk.data=sdc84 && property:sys.otg.enable=1
 on property:sys.touch.keyguard.state=*
     write /proc/touchpanel/palm_to_sleep_support ${sys.touch.keyguard.state}
 
-# Double Tap to Wake
-on property:vendor.touch.double_tap_to_wake=*
-    write /proc/touchpanel/gesture_mode ${vendor.touch.double_tap_to_wake}
+# Touch gesture mode (shared between Double Tap and Single Tap on FT3519)
+on property:vendor.touch.double_tap_to_wake=1
+    write /proc/touchpanel/gesture_mode 1
+
+on property:vendor.touch.double_tap_to_wake=0 && property:persist.sys.tap_gesture=0
+    write /proc/touchpanel/gesture_mode 0
+
+on property:persist.sys.tap_gesture=1
+    write /proc/touchpanel/gesture_mode 1
+
+on property:persist.sys.tap_gesture=0 && property:vendor.touch.double_tap_to_wake=0
+    write /proc/touchpanel/gesture_mode 0
 
 on property:sys.touch.game_mode.enable=*
     write /proc/touchpanel/game_mode ${sys.touch.game_mode.enable}

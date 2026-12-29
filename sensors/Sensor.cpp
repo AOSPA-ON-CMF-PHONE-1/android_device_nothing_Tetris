@@ -556,11 +556,33 @@ void SingleTapSensor::activate(bool enable) {
     if (mIsEnabled != enable) {
         mIsEnabled = enable;
 
-        if (mIsEnabled && mPollFd < 0) {
-            mPollFd = openSysfsNode(kSingleTapPaths);
+        if (mIsEnabled) {
+            if (mPollFd < 0) {
+                mPollFd = openSysfsNode(kSingleTapPaths);
+                if (mPollFd >= 0) {
+                    mPolls[1].fd = mPollFd;
+                    mPolls[1].events = POLLERR | POLLPRI;
+                }
+            }
+
+            // Drain any stale POLLPRI left by a prior tap while disabled (focaltech_tp.ko
+            // never clears single_tap_pressed back to 0 after the first tap).
             if (mPollFd >= 0) {
-                mPolls[1].fd = mPollFd;
-                mPolls[1].events = POLLERR | POLLPRI;
+                struct pollfd drainFd = {
+                        .fd = mPollFd,
+                        .events = POLLERR | POLLPRI,
+                        .revents = 0,
+                };
+                if (poll(&drainFd, 1, 0) > 0 && (drainFd.revents & (POLLERR | POLLPRI))) {
+                    (void)readBool(mPollFd);
+                }
+            }
+
+            // Best-effort enable FT3519 gesture mode if still awake.
+            int modeFd = open("/proc/touchpanel/gesture_mode", O_WRONLY | O_CLOEXEC);
+            if (modeFd >= 0) {
+                (void)write(modeFd, "1", 1);
+                close(modeFd);
             }
         }
 

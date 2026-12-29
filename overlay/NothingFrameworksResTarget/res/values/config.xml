@@ -10,6 +10,37 @@
          available on some devices. -->
     <bool name="config_enableHapticTextHandle">true</bool>
 
+    <!-- Maximize default vibration amplitude and intensities across all usages -->
+    <integer name="config_defaultVibrationAmplitude">255</integer>
+    <integer name="config_defaultAlarmVibrationIntensity">3</integer>
+    <integer name="config_defaultHapticFeedbackIntensity">3</integer>
+    <integer name="config_defaultMediaVibrationIntensity">3</integer>
+    <integer name="config_defaultNotificationVibrationIntensity">3</integer>
+    <integer name="config_defaultRingVibrationIntensity">3</integer>
+    <integer name="config_defaultKeyboardVibrationIntensity">3</integer>
+
+    <!-- Enable dedicated keyboard vibration and intensity settings -->
+    <bool name="config_keyboardVibrationSettingsSupported">true</bool>
+    <bool name="config_keyboardVibrationSettingsIntensitySupported">true</bool>
+
+    <!-- Full-strength audio-coupled haptics and boosted intensity scale factors -->
+    <item name="config_hapticChannelMaxVibrationAmplitude" format="float" type="dimen">1.0</item>
+    <string-array name="config_vibrationIntensityScaleFactors" translatable="false">
+        <item>0.6</item>
+        <item>0.85</item>
+        <item>1.35</item>
+    </string-array>
+    <string-array name="config_keyboardVibrationIntensityScaleFactors" translatable="false">
+        <item>0.65</item>
+        <item>1.0</item>
+        <item>2.0</item>
+    </string-array>
+    <string-array name="config_externalVibrationIntensityScaleFactors" translatable="false">
+        <item>0.6</item>
+        <item>0.85</item>
+        <item>1.35</item>
+    </string-array>
+
     <!-- Flag indicating whether we should enable the automatic brightness.
          Software implementation will be used if config_hardware_auto_brightness_available is not set -->
     <bool name="config_automatic_brightness_available">true</bool>
@@ -149,31 +180,60 @@
          but the display is fully on. -->
     <integer name="config_autoBrightnessShortTermModelTimeout">120000</integer>
 
-    <!-- Array of output values for LCD backlight corresponding to the lux values
-         in the config_autoBrightnessLevels array.  This array should have size one greater
-         than the size of the config_autoBrightnessLevels array.
-         The brightness values must be between 0 and 255 and be non-decreasing.
-         This must be overridden in platform specific overlays -->
-    <integer-array name="config_autoBrightnessLcdBacklightValues">
-        <item>17</item>
-        <item>34</item>
-        <item>43</item>
-        <item>73</item>
-        <item>104</item>
-        <item>113</item>
-        <item>117</item>
-        <item>130</item>
-        <item>141</item>
-        <item>147</item>
-        <item>161</item>
-        <item>173</item>
-        <item>188</item>
-        <item>211</item>
-        <item>219</item>
-        <item>225</item>
-        <item>228</item>
-        <item>240</item>
-        <item>250</item>
+    <!-- Array of desired screen brightness in nits corresponding to the lux values
+         in the config_autoBrightnessLevels array (matches stock Tetris calibration
+         ro.vendor.display.array.auto.lux / ro.vendor.display.array.auto.nits).
+         Enables PhysicalMappingStrategy against display_id_4627039422300187648.xml. -->
+    <array name="config_autoBrightnessDisplayValuesNits">
+        <item>7.0</item>
+        <item>7.0</item>
+        <item>14.0</item>
+        <item>34.0</item>
+        <item>70.0</item>
+        <item>84.0</item>
+        <item>90.0</item>
+        <item>111.0</item>
+        <item>132.0</item>
+        <item>145.0</item>
+        <item>178.0</item>
+        <item>211.0</item>
+        <item>248.0</item>
+        <item>318.0</item>
+        <item>344.0</item>
+        <item>500.0</item>
+        <item>500.0</item>
+        <item>700.0</item>
+        <item>850.0</item>
+        <item>1000.0</item>
+    </array>
+
+    <!-- Fallback nits-to-backlight curve matching display_id_4627039422300187648.xml
+         in case a panel variant does not match that display ID. -->
+    <array name="config_screenBrightnessNits">
+        <item>2.0</item>
+        <item>3.5</item>
+        <item>80.0</item>
+        <item>100.0</item>
+        <item>200.0</item>
+        <item>300.0</item>
+        <item>486.0</item>
+        <item>700.0</item>
+        <item>850.0</item>
+        <item>1190.0</item>
+        <item>1200.0</item>
+    </array>
+
+    <integer-array name="config_screenBrightnessBacklight">
+        <item>1</item>
+        <item>2</item>
+        <item>21</item>
+        <item>28</item>
+        <item>55</item>
+        <item>80</item>
+        <item>128</item>
+        <item>167</item>
+        <item>194</item>
+        <item>254</item>
         <item>255</item>
     </integer-array>
 
@@ -318,6 +378,11 @@
 
     <!-- Whether device supports double tap to wake -->
     <bool name="config_supportDoubleTapWake">true</bool>
+
+    <!-- Enable AOSPA KeyHandler for off-screen touch gestures (FT3519 emits KEY_U = 22 on double tap) -->
+    <bool name="config_enableKeyHandler">true</bool>
+    <integer name="config_doubleTapKeyCode">22</integer>
+    <integer name="config_doubleTapDefault">1</integer>
 
     <!-- The bounding path of the cutout region of the main built-in display.
          Must either be empty if there is no cutout region, or a string that is parsable by
