@@ -7,5 +7,6 @@
         <permission name="android.permission.DEVICE_POWER" />
         <permission name="android.permission.REBOOT" />
         <permission name="android.permission.STATUS_BAR" />
+        <permission name="android.permission.WRITE_SECURE_SETTINGS" />
     </privapp-permissions>
 </permissions>

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: Apache-2.0 -->
+<resources>
+    <string name="button_actions_accessibility_desc">Enables Volume Up/Down double-press shortcuts and automatic Per-App refresh rate profiles in Tetris Parts.</string>
+    <string name="button_actions_service_label">Tetris Parts Actions &amp; Profiles</string>
+</resources>

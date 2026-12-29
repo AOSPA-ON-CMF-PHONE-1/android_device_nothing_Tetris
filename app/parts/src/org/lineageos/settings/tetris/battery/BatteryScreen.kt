@@ -228,6 +228,9 @@ fun BatteryScreen(onBack: () -> Unit) {
                 PartsInfoCard(title = stringResource(R.string.charge_bypass_about),
                     body = stringResource(R.string.charge_bypass_about_summary))
             }
+            item("battery_enhancements") {
+                BatteryEnhancementsSection()
+            }
         }
     }
 }

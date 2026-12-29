@@ -30,7 +30,11 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.lineageos.settings.tetris.R
+import org.lineageos.settings.tetris.prefs.RefreshRateMode
+import org.lineageos.settings.tetris.tools.RefreshRateManager
+import org.lineageos.settings.tetris.ui.PartsGroupDivider
 import org.lineageos.settings.tetris.ui.PartsInfoCard
+import org.lineageos.settings.tetris.ui.PartsSelectionPreference
 import org.lineageos.settings.tetris.ui.PartsSwitchPreference
 import org.lineageos.settings.tetris.ui.PartsPreferenceGroup
 import org.lineageos.settings.tetris.ui.PartsScaffold
@@ -93,6 +97,28 @@ fun DisplayScreen(onBack: () -> Unit) {
                             else R.string.display_control_apply_failed,
                         ),
                     )
+                }
+            }
+            item("display_refresh_rate") {
+                var selectedHz by remember { mutableStateOf(RefreshRateManager.readCurrent(context)) }
+                PartsPreferenceGroup(title = "Refresh Rate") {
+                    RefreshRateMode.entries.forEachIndexed { index, mode ->
+                        if (index > 0) PartsGroupDivider()
+                        PartsSelectionPreference(
+                            title = mode.label,
+                            summary = if (mode == RefreshRateMode.AUTO) {
+                                "Dynamic 60–120 Hz scaling"
+                            } else {
+                                "Lock panel refresh rate to ${mode.label}"
+                            },
+                            selected = selectedHz == mode,
+                            onClick = {
+                                if (RefreshRateManager.apply(context, mode)) {
+                                    selectedHz = mode
+                                }
+                            },
+                        )
+                    }
                 }
             }
             item("display_about") {

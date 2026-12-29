@@ -89,3 +89,19 @@ prebuilt_etc {
     sub_dir: "init",
     system_ext_specific: true,
 }
+
+java_test_host {
+    name: "TetrisPartsFeaturesTest",
+    srcs: [
+        "src/org/lineageos/settings/tetris/prefs/PartsSettingsModels.kt",
+        "src/org/lineageos/settings/tetris/battery/ChargeLimitDecisionEngine.kt",
+        "src/org/lineageos/settings/tetris/smart/AskTetrisEngine.kt",
+        "src/org/lineageos/settings/tetris/smart/ProfileScheduleEvaluator.kt",
+        "tests/TetrisPartsFeaturesTest.kt",
+    ],
+    static_libs: [
+        "json-prebuilt",
+        "junit",
+        "kotlin-stdlib",
+    ],
+}
