@@ -26,9 +26,31 @@ import android.util.Log
 class TermsBootReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         when (intent.action) {
-            Intent.ACTION_LOCKED_BOOT_COMPLETED -> TermsLifecycle.refresh(context, allowUi = false)
-            Intent.ACTION_BOOT_COMPLETED,
+            Intent.ACTION_LOCKED_BOOT_COMPLETED -> {
+                ensureVolumePanelOnLeftDefault(context)
+                TermsLifecycle.refresh(context, allowUi = false)
+            }
+            Intent.ACTION_BOOT_COMPLETED -> {
+                ensureVolumePanelOnLeftDefault(context)
+                TermsLifecycle.refresh(context, allowUi = true)
+            }
             Intent.ACTION_MY_PACKAGE_REPLACED -> TermsLifecycle.refresh(context, allowUi = true)
+        }
+    }
+
+    /**
+     * CMF Phone 1 has physical volume keys on the left edge; default PenguinOS's
+     * volume_panel_on_left secure setting to 1 once if the user has never set it.
+     */
+    private fun ensureVolumePanelOnLeftDefault(context: Context) {
+        if (UserHandle.myUserId() != UserHandle.USER_SYSTEM) return
+        try {
+            val cr = context.contentResolver
+            if (Settings.Secure.getString(cr, "volume_panel_on_left") == null) {
+                Settings.Secure.putInt(cr, "volume_panel_on_left", 1)
+            }
+        } catch (error: RuntimeException) {
+            Log.w("TetrisPartsVolume", "Could not initialize volume_panel_on_left", error)
         }
     }
 }
