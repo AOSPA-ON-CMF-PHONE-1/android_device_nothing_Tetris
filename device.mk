@@ -261,6 +261,7 @@ ENABLE_VENDOR_RIL_SERVICE := true
 $(call inherit-product, hardware/mediatek/overlay/mssi.mk)
 
 PRODUCT_PACKAGES += \
+    NothingApertureResTarget \
     NothingCarrierConfigResTarget \
     NothingFrameworksResTarget \
     NothingLauncher3ResTarget \
@@ -269,11 +270,6 @@ PRODUCT_PACKAGES += \
 
 PRODUCT_PACKAGES += \
     NcmTetheringOverlay
-
-PRODUCT_PACKAGES += \
-    LineageApertureResTarget \
-    LineageSettingsResTarget \
-    LineageSystemUIResTarget
 
 # Page size
 PRODUCT_NO_BIONIC_PAGE_SIZE_MACRO := true

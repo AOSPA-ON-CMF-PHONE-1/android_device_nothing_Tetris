@@ -5,6 +5,6 @@
  */
 
 runtime_resource_overlay {
-    name: "LineageSystemUIResTarget",
-    product_specific: true,
+    name: "NothingApertureResTarget",
+    device_specific: true,
 }

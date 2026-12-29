@@ -13,4 +13,17 @@
 
     <!-- Preferred max refresh rate at keyguard, if supported by the display. -->
     <integer name="config_keyguardMaxRefreshRate">60</integer>
+
+    <!-- Illumination and brightness compensation are owned by the device service. -->
+    <bool name="config_udfpsFrameworkDimming">false</bool>
+    <color name="config_udfpsColor">#00000000</color>
+
+    <!-- Doze: does the single tap sensor need a proximity check? -->
+    <bool name="doze_single_tap_uses_prox">true</bool>
+
+    <!-- Doze: does the long press sensor need a proximity check? -->
+    <bool name="doze_long_press_proximity_check">true</bool>
+
+    <!-- Volume dialog gravity: LEFT|CENTER_VERTICAL (19) matching CMF Phone 1 buttons. -->
+    <integer name="volume_dialog_gravity">19</integer>
 </resources>
