@@ -3,6 +3,14 @@ on init
     setprop sys.usb.controller "11201000.usb0"
     setprop sys.usb.ffs.aio_compat 1
 
+on fs
+    wait /dev/block/platform/soc/112b0000.ufshci
+    symlink /dev/block/platform/soc/112b0000.ufshci /dev/block/bootdevice
+
 on fs && property:ro.debuggable=0
     # set charging free due to it wait for USB activation
     start adbd
+
+on boot
+    start vendor.boot-mediatek
+    start vendor.health-mediatek
