@@ -141,6 +141,31 @@ class SingleTapSensor : public OneShotSensor {
     int mPollFd;
 };
 
+class PickupSensor : public OneShotSensor {
+  public:
+    PickupSensor(int32_t sensorHandle, ISensorsEventCallback* callback);
+    virtual ~PickupSensor() override;
+
+    virtual void activate(bool enable) override;
+    virtual void setOperationMode(OperationMode mode) override;
+
+  protected:
+    virtual void run() override;
+    virtual std::vector<Event> readEvents() override;
+
+  private:
+    void interruptPoll() override;
+    bool openAndEnableHfLocked();
+    void disableHfLocked();
+    void drainHfEventsLocked();
+
+    struct pollfd mPolls[2]{};
+    int mWaitPipeFd[2]{-1, -1};
+    int mHfFd{-1};
+    std::vector<uint8_t> mEnabledHfTypes;
+    bool mWasUpward{false};
+};
+
 }  // namespace implementation
 }  // namespace subhal
 }  // namespace V2_1

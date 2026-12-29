@@ -142,10 +142,6 @@ $(call inherit-product, hardware/dolby/dolby.mk)
 PRODUCT_PACKAGES += \
     DolbyAtmos
 
-# Doze
-PRODUCT_PACKAGES += \
-    NothingDoze
-
 # Device controls
 PRODUCT_PACKAGES += \
     TetrisParts

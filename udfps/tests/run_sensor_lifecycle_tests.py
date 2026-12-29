@@ -25,17 +25,17 @@ enum class SensorFlagBits : uint32_t { WAKE_UP=1, ONE_SHOT_MODE=2, DATA_INJECTIO
 inline uint32_t& operator|=(uint32_t& flags,SensorFlagBits bit) {return flags|=static_cast<uint32_t>(bit);}
 }
 namespace android::hardware::sensors::V2_1 {
-enum class SensorType : int32_t { META_DATA=0, ADDITIONAL_INFO=33, DEVICE_PRIVATE_BASE=0x10000 };
+enum class SensorType : int32_t { META_DATA=0, PICK_UP_GESTURE=25, ADDITIONAL_INFO=33, DEVICE_PRIVATE_BASE=0x10000 };
 struct SensorInfo { int32_t sensorHandle=0,version=0,maxDelay=0,minDelay=0;
  uint32_t fifoReservedEventCount=0,fifoMaxEventCount=0,flags=0;
  std::string vendor,requiredPermission,name,typeAsString;SensorType type=SensorType::META_DATA;
  float maxRange=0,resolution=0,power=0;};
 struct Event { int32_t sensorHandle=0;SensorType sensorType=SensorType::META_DATA;int64_t timestamp=0;
- struct {struct {V1_0::MetaDataEventType what;} meta;
- struct {float x,y,z;V1_0::SensorStatus status;}vec3;float data[16];}u;};
+ union {struct {V1_0::MetaDataEventType what;} meta;
+ struct {float x,y,z;V1_0::SensorStatus status;}vec3;float scalar;float data[16];}u;};
 }
 ''',
-'hardware/sensors.h': '#pragma once\n#include <cstdio>\n',
+'hardware/sensors.h': '#pragma once\n#include <cstdio>\n#define SENSOR_STRING_TYPE_PICK_UP_GESTURE "android.sensor.pick_up_gesture"\n',
 'log/log.h': '''#pragma once
 #define ALOGE(...) ((void)0)
 #define ALOGI(...) ((void)0)
@@ -59,6 +59,6 @@ with tempfile.TemporaryDirectory(prefix='tetris-sensor-lifecycle-') as temporary
                     '-ftrivial-auto-var-init=pattern',
                     '-I', str(temp), '-I', str(sensors), str(sensors / 'Sensor.cpp'),
                     '-x', 'c++', str(module / 'tests/SensorLifecycleTest.inc'),
-                    '-Wl,--wrap=open,--wrap=pipe2,--wrap=close,--wrap=read,--wrap=lseek,--wrap=poll',
+                    '-Wl,--wrap=open,--wrap=pipe2,--wrap=close,--wrap=read,--wrap=write,--wrap=ioctl,--wrap=lseek,--wrap=poll',
                     '-o', str(binary)], check=True)
     subprocess.run([str(binary)], check=True, timeout=30)

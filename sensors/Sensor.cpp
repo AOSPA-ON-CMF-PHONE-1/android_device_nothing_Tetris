@@ -23,6 +23,8 @@
 #include <algorithm>
 #include <cerrno>
 #include <cmath>
+#include <cstring>
+#include <sys/ioctl.h>
 
 namespace {
 
@@ -113,6 +115,82 @@ static void drainPollWake(int fd) {
     do {
         rc = read(fd, bytes, sizeof(bytes));
     } while (rc > 0 || (rc < 0 && errno == EINTR));
+}
+
+// MediaTek hf_manager kernel ABI (drivers/misc/mediatek/sensor/2.0/core/hf_sensor_{io,type}.h).
+static constexpr const char* kHfManagerPath = "/dev/hf_manager";
+static constexpr uint8_t kHfSensorDisable = 0;
+static constexpr uint8_t kHfSensorEnable = 1;
+static constexpr uint8_t kHfDataAction = 0;
+
+static constexpr uint8_t kHfTypeWakeGesture = 23;     // SCP tilt_gesture
+static constexpr uint8_t kHfTypePickUpGesture = 25;   // Standard MTK pick_up_gesture
+static constexpr uint8_t kHfTypeScreenUpward = 85;    // Nothing SCP screen_upward
+
+struct HfManagerBatch {
+    int64_t delay;
+    int64_t latency;
+} __attribute__((packed, aligned(4)));
+
+struct HfManagerCmd {
+    uint8_t sensor_type;
+    uint8_t action : 4;
+    uint8_t down_sample : 1;
+    uint8_t length;
+    uint8_t padding[1];
+    int8_t data[48] __attribute__((aligned(4)));
+} __attribute__((packed, aligned(4)));
+
+struct HfManagerEvent {
+    int64_t timestamp;
+    uint8_t sensor_type;
+    uint8_t accuracy;
+    uint8_t action;
+    uint8_t padding[1];
+    int32_t word[16];
+} __attribute__((packed, aligned(4)));
+
+struct HfIoctlPacket {
+    uint8_t sensor_type;
+    uint8_t padding[3];
+    union {
+        bool status;
+        int8_t byte[64];
+    };
+} __attribute__((packed, aligned(4)));
+
+static_assert(sizeof(HfManagerBatch) == 16, "HfManagerBatch ABI mismatch");
+static_assert(sizeof(HfManagerCmd) == 52, "HfManagerCmd ABI mismatch");
+static_assert(sizeof(HfManagerEvent) == 76, "HfManagerEvent ABI mismatch");
+static_assert(sizeof(HfIoctlPacket) == 68, "HfIoctlPacket ABI mismatch");
+
+#define HF_MANAGER_REQUEST_REGISTER_STATUS _IOWR('a', 1, HfIoctlPacket)
+
+static bool hfIsSensorRegistered(int fd, uint8_t sensorType) {
+    HfIoctlPacket pkt{};
+    pkt.sensor_type = sensorType;
+    if (ioctl(fd, HF_MANAGER_REQUEST_REGISTER_STATUS, &pkt) < 0) {
+        return false;
+    }
+    return pkt.status;
+}
+
+static bool hfControlSensor(int fd, uint8_t sensorType, bool enable) {
+    HfManagerCmd cmd{};
+    cmd.sensor_type = sensorType;
+    cmd.action = enable ? kHfSensorEnable : kHfSensorDisable;
+    if (enable) {
+        HfManagerBatch batch{};
+        batch.delay = 200LL * 1000LL * 1000LL;  // 200ms nominal; wakeup SCP triggers immediately
+        batch.latency = 0;
+        cmd.length = sizeof(batch);
+        std::memcpy(cmd.data, &batch, sizeof(batch));
+    }
+    ssize_t rc;
+    do {
+        rc = write(fd, &cmd, sizeof(cmd));
+    } while (rc < 0 && errno == EINTR);
+    return rc >= 0;
 }
 
 }  // anonymous namespace
@@ -555,6 +633,227 @@ std::vector<Event> SingleTapSensor::readEvents() {
 }
 
 void SingleTapSensor::interruptPoll() {
+    wakePoll(mWaitPipeFd[1]);
+}
+
+PickupSensor::PickupSensor(int32_t sensorHandle, ISensorsEventCallback* callback)
+    : OneShotSensor(sensorHandle, callback) {
+    mSensorInfo.name = "Pick Up Gesture Sensor";
+    mSensorInfo.vendor = "Paranoid Android";
+    mSensorInfo.type = SensorType::PICK_UP_GESTURE;
+    mSensorInfo.typeAsString = SENSOR_STRING_TYPE_PICK_UP_GESTURE;
+    mSensorInfo.maxRange = 1.0f;
+    mSensorInfo.resolution = 1.0f;
+    mSensorInfo.power = 0.1f;
+    mSensorInfo.maxDelay = 0;
+    mSensorInfo.flags |= SensorFlagBits::WAKE_UP;
+
+    int rc = pipe2(mWaitPipeFd, O_CLOEXEC | O_NONBLOCK);
+    if (rc < 0) {
+        mWaitPipeFd[0] = -1;
+        mWaitPipeFd[1] = -1;
+        ALOGE("PickupSensor: failed to open wait pipe: %d", rc);
+        mStopThread = true;
+        return;
+    }
+
+    mPolls[0] = {
+            .fd = mWaitPipeFd[0],
+            .events = POLLIN,
+    };
+
+    mPolls[1] = {
+            .fd = -1,
+            .events = POLLIN,
+    };
+}
+
+PickupSensor::~PickupSensor() {
+    stop();
+    if (mHfFd >= 0) close(mHfFd);
+    if (mWaitPipeFd[0] >= 0) close(mWaitPipeFd[0]);
+    if (mWaitPipeFd[1] >= 0) close(mWaitPipeFd[1]);
+}
+
+void PickupSensor::activate(bool enable) {
+    std::lock_guard<std::mutex> lock(mRunMutex);
+
+    if (mIsEnabled != enable) {
+        mIsEnabled = enable;
+        interruptPoll();
+        mWaitCV.notify_all();
+    }
+}
+
+void PickupSensor::setOperationMode(OperationMode mode) {
+    Sensor::setOperationMode(mode);
+    interruptPoll();
+}
+
+void PickupSensor::drainHfEventsLocked() {
+    if (mHfFd < 0) return;
+    HfManagerEvent scratch[8];
+    ssize_t rc;
+    do {
+        rc = read(mHfFd, scratch, sizeof(scratch));
+    } while (rc > 0 || (rc < 0 && errno == EINTR));
+}
+
+bool PickupSensor::openAndEnableHfLocked() {
+    if (mHfFd < 0) {
+        mHfFd = open(kHfManagerPath, O_RDWR | O_CLOEXEC | O_NONBLOCK);
+        if (mHfFd < 0) {
+            return false;
+        }
+        mPolls[1].fd = mHfFd;
+        mPolls[1].events = POLLIN;
+    }
+
+    if (!mEnabledHfTypes.empty()) {
+        return true;
+    }
+
+    drainHfEventsLocked();
+    mWasUpward = false;
+
+    static constexpr uint8_t kCandidates[] = {
+            kHfTypeScreenUpward,
+            kHfTypeWakeGesture,
+            kHfTypePickUpGesture,
+    };
+    for (uint8_t type : kCandidates) {
+        if (!hfIsSensorRegistered(mHfFd, type)) {
+            continue;
+        }
+        if (hfControlSensor(mHfFd, type, true)) {
+            mEnabledHfTypes.push_back(type);
+            ALOGI("PickupSensor: enabled SCP hf_manager sensor type %u", type);
+        } else {
+            ALOGW("PickupSensor: failed to enable SCP hf_manager sensor type %u (errno=%d)",
+                  type, errno);
+        }
+    }
+
+    return !mEnabledHfTypes.empty();
+}
+
+void PickupSensor::disableHfLocked() {
+    if (mHfFd >= 0 && !mEnabledHfTypes.empty()) {
+        for (uint8_t type : mEnabledHfTypes) {
+            hfControlSensor(mHfFd, type, false);
+        }
+    }
+    mEnabledHfTypes.clear();
+    mWasUpward = false;
+    drainHfEventsLocked();
+}
+
+void PickupSensor::run() {
+    std::unique_lock<std::mutex> runLock(mRunMutex);
+
+    while (!mStopThread) {
+        if (!mIsEnabled || mMode == OperationMode::DATA_INJECTION) {
+            disableHfLocked();
+            mWaitCV.wait(runLock, [&] {
+                return ((mIsEnabled && mMode == OperationMode::NORMAL) || mStopThread);
+            });
+            continue;
+        }
+
+        if (!openAndEnableHfLocked()) {
+            ALOGW("PickupSensor: /dev/hf_manager pickup sensor not ready yet, retrying...");
+            mWaitCV.wait_for(runLock, std::chrono::milliseconds(500), [&] {
+                return mStopThread || !mIsEnabled || mMode != OperationMode::NORMAL;
+            });
+            continue;
+        }
+
+        // Cannot hold lock while polling.
+        runLock.unlock();
+        int rc = poll(mPolls, 2, -1);
+        runLock.lock();
+
+        if (rc < 0) {
+            if (errno == EINTR) {
+                continue;
+            }
+            ALOGE("PickupSensor: poll failed: %d, errno: %d", rc, errno);
+            std::this_thread::sleep_for(std::chrono::milliseconds(100));
+            continue;
+        }
+
+        if (mPolls[0].revents & POLLIN) drainPollWake(mWaitPipeFd[0]);
+        if (mStopThread || !mIsEnabled || mMode != OperationMode::NORMAL) {
+            disableHfLocked();
+            continue;
+        }
+
+        if (mPolls[1].revents & (POLLERR | POLLHUP | POLLNVAL)) {
+            ALOGW("PickupSensor: /dev/hf_manager poll error (revents=0x%x), reopening",
+                  mPolls[1].revents);
+            disableHfLocked();
+            close(mHfFd);
+            mHfFd = -1;
+            mPolls[1].fd = -1;
+            continue;
+        }
+
+        if (mPolls[1].revents & POLLIN) {
+            bool triggered = false;
+            HfManagerEvent events[8];
+            while (true) {
+                ssize_t n = read(mHfFd, events, sizeof(events));
+                if (n < 0) {
+                    if (errno == EINTR) continue;
+                    break;
+                }
+                if (n == 0) break;
+
+                size_t count = static_cast<size_t>(n) / sizeof(HfManagerEvent);
+                for (size_t i = 0; i < count; ++i) {
+                    const HfManagerEvent& ev = events[i];
+                    if (ev.action != kHfDataAction) continue;
+
+                    if (ev.sensor_type == kHfTypeScreenUpward) {
+                        if (ev.word[0] == 1) {
+                            mWasUpward = true;
+                        } else if (ev.word[0] == 0 && mWasUpward) {
+                            mWasUpward = false;
+                            triggered = true;
+                        }
+                    } else if (ev.sensor_type == kHfTypeWakeGesture ||
+                               ev.sensor_type == kHfTypePickUpGesture) {
+                        if (ev.word[0] != 0) {
+                            triggered = true;
+                        }
+                    }
+                }
+                if (triggered) break;
+            }
+
+            if (triggered) {
+                mIsEnabled = false;
+                disableHfLocked();
+                mCallback->postEvents(readEvents(), isWakeUpSensor());
+            }
+        }
+    }
+
+    disableHfLocked();
+}
+
+std::vector<Event> PickupSensor::readEvents() {
+    std::vector<Event> events;
+    Event event{};
+    event.sensorHandle = mSensorInfo.sensorHandle;
+    event.sensorType = mSensorInfo.type;
+    event.timestamp = ::android::elapsedRealtimeNano();
+    event.u.scalar = 1.0f;
+    events.push_back(event);
+    return events;
+}
+
+void PickupSensor::interruptPoll() {
     wakePoll(mWaitPipeFd[1]);
 }
 

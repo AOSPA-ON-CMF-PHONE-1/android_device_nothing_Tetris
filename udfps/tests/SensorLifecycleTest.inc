@@ -14,17 +14,47 @@
 using namespace android::hardware::sensors::V2_1::subhal::implementation;
 using namespace std::chrono_literals;
 
+#include <cstdarg>
+#include <sys/ioctl.h>
+
 extern "C" int __real_open(const char*, int, ...);
 extern "C" int __real_pipe2(int*, int);
 extern "C" int __real_close(int);
 extern "C" ssize_t __real_read(int, void*, size_t);
+extern "C" ssize_t __real_write(int, const void*, size_t);
+extern "C" int __real_ioctl(int, unsigned long, ...);
 extern "C" off_t __real_lseek(int, off_t, int);
 extern "C" int __real_poll(struct pollfd*, nfds_t, int);
 
 namespace {
 struct Node { int writer; bool udfps; };
+struct TestHfEvent {
+  int64_t timestamp;
+  uint8_t sensor_type;
+  uint8_t accuracy;
+  uint8_t action;
+  uint8_t padding[1];
+  int32_t word[16];
+} __attribute__((packed, aligned(4)));
+struct TestHfIoctlPacket {
+  uint8_t sensor_type;
+  uint8_t padding[3];
+  union { bool status; int8_t byte[64]; };
+} __attribute__((packed, aligned(4)));
+struct TestHfCmd {
+  uint8_t sensor_type;
+  uint8_t action : 4;
+  uint8_t down_sample : 1;
+  uint8_t length;
+  uint8_t padding[1];
+  int8_t data[48] __attribute__((aligned(4)));
+} __attribute__((packed, aligned(4)));
+
 std::mutex ioMutex;
 std::map<int, Node> nodes;
+std::map<int, int> hfClients;  // read fd -> write fd
+std::set<uint8_t> hfRegisteredTypes{85};
+std::set<uint8_t> hfEnabledTypes;
 std::set<int> ownedFds;
 std::atomic_bool missingNodes{false};
 std::atomic_bool failPipe{false};
@@ -61,7 +91,7 @@ void emit(bool udfps) {
     (void)fd;
     if (node.udfps == udfps) {
       const char byte = '1';
-      assert(write(node.writer, &byte, 1) == 1);
+      assert(__real_write(node.writer, &byte, 1) == 1);
       return;
     }
   }
@@ -70,7 +100,109 @@ void emit(bool udfps) {
 
 void checkNoFds() {
   std::lock_guard lock(ioMutex);
-  assert(nodes.empty() && ownedFds.empty());
+  assert(nodes.empty() && hfClients.empty() && ownedFds.empty() && hfEnabledTypes.empty());
+}
+
+void emitHfEvent(uint8_t sensorType, int32_t word0) {
+  std::lock_guard lock(ioMutex);
+  assert(!hfClients.empty());
+  TestHfEvent ev{};
+  ev.sensor_type = sensorType;
+  ev.action = 0;
+  ev.word[0] = word0;
+  for (const auto& [rfd, wfd] : hfClients) {
+    (void)rfd;
+    assert(__real_write(wfd, &ev, sizeof(ev)) == static_cast<ssize_t>(sizeof(ev)));
+  }
+}
+
+void waitHfEnabled(uint8_t sensorType) {
+  for (int i = 0; i < 200; ++i) {
+    {
+      std::lock_guard lock(ioMutex);
+      if (hfEnabledTypes.count(sensorType)) return;
+    }
+    std::this_thread::sleep_for(5ms);
+  }
+  assert(false && "hf_manager sensor type was not enabled");
+}
+
+void exercisePickup() {
+  // 1. Screen-upward 1 -> 0 triggers one-shot PICK_UP_GESTURE wakeup event;
+  // initial 0 without prior 1 must NOT false-trigger.
+  {
+    std::lock_guard lock(ioMutex);
+    hfRegisteredTypes = {85};
+  }
+  Callback cb;
+  auto sensor = std::make_unique<PickupSensor>(42, &cb);
+  assert(sensor->getSensorInfo().type == android::hardware::sensors::V2_1::SensorType::PICK_UP_GESTURE);
+  assert(sensor->getSensorInfo().typeAsString == "android.sensor.pick_up_gesture");
+  sensor->start();
+  sensor->activate(true);
+  waitHfEnabled(85);
+
+  emitHfEvent(85, 0);  // Already tilted on screen-off -> must not false-wake
+  std::this_thread::sleep_for(25ms);
+  assert(cb.count() == 0);
+
+  emitHfEvent(85, 1);  // Placed flat / screen upward -> arms pickup
+  std::this_thread::sleep_for(15ms);
+  assert(cb.count() == 0);
+
+  emitHfEvent(85, 0);  // Lifted -> triggers one-shot pickup
+  auto ev = cb.waitOne();
+  assert(ev.sensorHandle == 42);
+  assert(ev.sensorType == android::hardware::sensors::V2_1::SensorType::PICK_UP_GESTURE);
+  assert(ev.u.scalar == 1.0f);
+
+  // One-shot must auto-disable SCP subscription immediately after firing.
+  for (int i = 0; i < 100; ++i) {
+    {
+      std::lock_guard lock(ioMutex);
+      if (hfEnabledTypes.empty()) break;
+    }
+    std::this_thread::sleep_for(5ms);
+  }
+  {
+    std::lock_guard lock(ioMutex);
+    assert(hfEnabledTypes.empty());
+  }
+  sensor.reset();
+  checkNoFds();
+
+  // 2. Hardware wake_gesture (23, SCP tilt_gesture) triggers directly on word[0] != 0
+  // and ignores 0.
+  {
+    std::lock_guard lock(ioMutex);
+    hfRegisteredTypes = {23, 85};
+  }
+  Callback tiltCb;
+  auto tiltSensor = std::make_unique<PickupSensor>(43, &tiltCb);
+  tiltSensor->start();
+  tiltSensor->activate(true);
+  waitHfEnabled(23);
+  emitHfEvent(23, 0);
+  std::this_thread::sleep_for(20ms);
+  assert(tiltCb.count() == 0);
+  emitHfEvent(23, 1);
+  auto tiltEv = tiltCb.waitOne();
+  assert(tiltEv.sensorHandle == 43 && tiltEv.u.scalar == 1.0f);
+  tiltSensor.reset();
+  checkNoFds();
+
+  // 3. Missing /dev/hf_manager retries cleanly and exits promptly on destroy.
+  missingNodes = true;
+  Callback retryCb;
+  auto retry = std::make_unique<PickupSensor>(44, &retryCb);
+  retry->start();
+  retry->activate(true);
+  std::this_thread::sleep_for(5ms);
+  auto before = std::chrono::steady_clock::now();
+  retry.reset();
+  assert(std::chrono::steady_clock::now() - before < 200ms);
+  missingNodes = false;
+  checkNoFds();
 }
 
 template<class T> void exercise(bool udfps) {
@@ -185,12 +317,17 @@ extern "C" int __wrap_pipe2(int* fds, int flags) {
 extern "C" int __wrap_open(const char* path, int flags, ...) {
   const bool udfps = std::strstr(path, "fts_gesture_fod_pressed") != nullptr;
   const bool single = std::strstr(path, "fts_gesture_single_tap_pressed") != nullptr;
-  if (!udfps && !single) return __real_open(path, flags);
+  const bool hf = std::strcmp(path, "/dev/hf_manager") == 0;
+  if (!udfps && !single && !hf) return __real_open(path, flags);
   if (missingNodes) { errno = ENOENT; return -1; }
   int fds[2];
   assert(__real_pipe2(fds, O_NONBLOCK | O_CLOEXEC) == 0);
   std::lock_guard lock(ioMutex);
-  nodes.emplace(fds[0], Node{fds[1], udfps});
+  if (hf) {
+    hfClients.emplace(fds[0], fds[1]);
+  } else {
+    nodes.emplace(fds[0], Node{fds[1], udfps});
+  }
   ownedFds.insert(fds[0]); ownedFds.insert(fds[1]);
   return fds[0];
 }
@@ -201,6 +338,12 @@ extern "C" int __wrap_close(int fd) {
     __real_close(node->second.writer);
     ownedFds.erase(node->second.writer);
     nodes.erase(node);
+  }
+  auto hf = hfClients.find(fd);
+  if (hf != hfClients.end()) {
+    __real_close(hf->second);
+    ownedFds.erase(hf->second);
+    hfClients.erase(hf);
   }
   ownedFds.erase(fd);
   return __real_close(fd);
@@ -219,6 +362,33 @@ extern "C" ssize_t __wrap_read(int fd, void* buffer, size_t size) {
   size_t length = std::min(size, std::strlen(data));
   std::memcpy(buffer, data, length);
   return static_cast<ssize_t>(length);
+}
+extern "C" ssize_t __wrap_write(int fd, const void* buffer, size_t size) {
+  std::lock_guard lock(ioMutex);
+  if (hfClients.count(fd)) {
+    assert(size == sizeof(TestHfCmd));
+    const auto* cmd = static_cast<const TestHfCmd*>(buffer);
+    if (cmd->action == 1) {
+      hfEnabledTypes.insert(cmd->sensor_type);
+    } else if (cmd->action == 0) {
+      hfEnabledTypes.erase(cmd->sensor_type);
+    }
+    return 0;  // Matches kernel hf_manager_write() returning 0 on success
+  }
+  return __real_write(fd, buffer, size);
+}
+extern "C" int __wrap_ioctl(int fd, unsigned long req, ...) {
+  va_list ap;
+  va_start(ap, req);
+  void* arg = va_arg(ap, void*);
+  va_end(ap);
+  std::lock_guard lock(ioMutex);
+  if (hfClients.count(fd)) {
+    auto* pkt = static_cast<TestHfIoctlPacket*>(arg);
+    pkt->status = hfRegisteredTypes.count(pkt->sensor_type) > 0;
+    return 0;
+  }
+  return __real_ioctl(fd, req, arg);
 }
 extern "C" int __wrap_poll(struct pollfd* fds, nfds_t count, int timeout) {
   std::vector<struct pollfd> fixture(fds, fds + count);
@@ -248,5 +418,6 @@ extern "C" int __wrap_poll(struct pollfd* fds, nfds_t count, int timeout) {
 int main() {
   exercise<UdfpsSensor>(true);
   exercise<SingleTapSensor>(false);
-  std::cout << "PASS: constructed-before-start, real poll shutdown, full wake pipe, cancelled events and fd cleanup\n";
+  exercisePickup();
+  std::cout << "PASS: constructed-before-start, real poll shutdown, full wake pipe, cancelled events, pickup hf_manager lifecycle and fd cleanup\n";
 }
