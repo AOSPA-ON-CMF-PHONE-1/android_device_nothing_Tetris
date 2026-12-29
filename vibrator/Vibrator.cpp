@@ -13,7 +13,9 @@
 
 #include "aac_vibra_function.h"
 
-#define RICHTAP_STRENGTH 99
+#define RICHTAP_STRENGTH_LIGHT 50
+#define RICHTAP_STRENGTH_MEDIUM 75
+#define RICHTAP_STRENGTH_STRONG 99
 
 enum vibrationMode {
     MODE_NONE,
@@ -92,9 +94,13 @@ ndk::ScopedAStatus Vibrator::perform(Effect effect, EffectStrength es,
 
     switch (es) {
         case EffectStrength::LIGHT:
+            strength = RICHTAP_STRENGTH_LIGHT;
+            break;
         case EffectStrength::MEDIUM:
+            strength = RICHTAP_STRENGTH_MEDIUM;
+            break;
         case EffectStrength::STRONG:
-            strength = RICHTAP_STRENGTH;
+            strength = RICHTAP_STRENGTH_STRONG;
             break;
         default:
             return ndk::ScopedAStatus(AStatus_fromExceptionCode(EX_UNSUPPORTED_OPERATION));

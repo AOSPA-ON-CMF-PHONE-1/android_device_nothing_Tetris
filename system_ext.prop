@@ -4,9 +4,6 @@ ro.audio.flinger_standbytime_ms=1000
 ro.audio.usb.period_us=16000
 ro.camera.sound.forced=0
 
-# Camera
-ro.camera.notify_nfc=1
-
 # Radio
 persist.radio.nt.modem.svn=27
 ro.vendor.mtk_gwsd_support=1
