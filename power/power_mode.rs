@@ -26,10 +26,12 @@ const LAUNCH_MAX_DURATION: Duration = Duration::from_millis(1500);
 // Game loading CPU floor boost (capped by GAME_LOADING_MAX if framework never clears it).
 const GAME_LOADING_MIN: Freqs = [1_400_000, 1_800_000];
 const GAME_LOADING_MAX: Duration = Duration::from_millis(10_000);
-// Brief interaction CPU floor boost for snappy touch/scroll initiation.
-const INTERACTION_MIN: Freqs = [1_200_000, 1_500_000];
+// Brief interaction CPU floor boost for snappy touch/scroll initiation (matches MT6878 stock).
+const INTERACTION_MIN: Freqs = [1_500_000, 1_700_000];
 const INTERACTION_MIN_MS: u64 = 150;
 const INTERACTION_MAX_MS: u64 = 1500;
+// Expensive rendering (QS/window blur) CPU floor for smooth 120 Hz shade composition.
+const EXPENSIVE_RENDERING_MIN: Freqs = [1_200_000, 1_800_000];
 // Low-latency audio CPU floor.
 const AUDIO_LOW_LATENCY_MIN: Freqs = [1_050_000, 1_000_000];
 
@@ -159,6 +161,9 @@ impl Limits {
             }
             if interaction {
                 min = min.max(cluster_value(INTERACTION_MIN, c));
+            }
+            if active_boosts && self.expensive_rendering {
+                min = min.max(cluster_value(EXPENSIVE_RENDERING_MIN, c));
             }
             if loading {
                 min = min.max(cluster_value(GAME_LOADING_MIN, c));

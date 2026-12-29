@@ -250,6 +250,7 @@ ro.vendor.fingerprint.type=udfps_optical
 # Graphics
 debug.hwui.initialize_gl_always=1
 # Use Ganesh Vulkan through SurfaceFlinger's capability check.
+debug.renderengine.blur_algorithm=kawase
 debug.renderengine.graphite=false
 debug.renderengine.vulkan=true
 debug.stagefright.c2inputsurface=-1
@@ -384,10 +385,10 @@ ro.vendor.pq.mtk_video_transition=0
 ro.vendor.pref_scale_enable_cfg=1
 
 # Power (PenguinOS Rust Power HAL + Laminar ADPF)
-ro.vendor.power.laminar.blur_gpu_percent=65
-vendor.power.laminar.sf.ceiling=768
-vendor.power.laminar.hwui.ceiling=704
-vendor.power.laminar.sysui.ceiling=704
+ro.vendor.power.laminar.blur_gpu_percent=75
+vendor.power.laminar.sf.ceiling=896
+vendor.power.laminar.hwui.ceiling=768
+vendor.power.laminar.sysui.ceiling=832
 vendor.power.laminar.game.ceiling=768
 vendor.powerhal.interaction.min=500
 vendor.powerhal.interaction.max=1500
