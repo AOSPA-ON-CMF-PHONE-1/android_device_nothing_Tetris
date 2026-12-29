@@ -31,18 +31,19 @@ bool gDoubleTapEnabled = false;
 bool gSingleTapFeatureEnabled = false;
 
 bool isDozeSingleTapEnabled() {
-    // Unset on first boot follows config_dozeTapGestureEnabled (true).
-    const std::string val = android::base::GetProperty(kSingleTapProp, "1");
+    // Unset on first boot follows config_dozeTapGestureEnabled (false).
+    const std::string val = android::base::GetProperty(kSingleTapProp, "0");
     return val == "1" || val == "true";
 }
 
 void syncGestureNodeLocked() {
-    const bool doubleTapActive = gGesturesEnabled && gDoubleTapEnabled;
-    const bool singleTapActive =
-            (gGesturesEnabled && gSingleTapFeatureEnabled) || isDozeSingleTapEnabled();
-    const bool enable = doubleTapActive || singleTapActive;
+    // Keep FT3519 gesture mode enabled while screen-off gestures are enabled (covers both
+    // double-tap and Penguin Laboratory single-tap, which disables DOUBLE_TAP without setting
+    // persist.sys.tap_gesture) or when persist.sys.tap_gesture is explicitly set.
+    const bool enable = gGesturesEnabled || gDoubleTapEnabled || gSingleTapFeatureEnabled ||
+                        isDozeSingleTapEnabled();
 
-    android::base::SetProperty(kDoubleTapProp, doubleTapActive ? "1" : "0");
+    android::base::SetProperty(kDoubleTapProp, enable ? "1" : "0");
 
     if (!android::base::WriteStringToFile(enable ? "1" : "0", kGestureModeNode)) {
         ALOGW("Failed to write %s to %s", enable ? "1" : "0", kGestureModeNode);

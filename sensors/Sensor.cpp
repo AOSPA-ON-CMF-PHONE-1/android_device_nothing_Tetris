@@ -512,7 +512,7 @@ SingleTapSensor::SingleTapSensor(int32_t sensorHandle, ISensorsEventCallback* ca
     mSensorInfo.name = "Single Tap Sensor";
     mSensorInfo.type =
             static_cast<SensorType>(static_cast<int32_t>(SensorType::DEVICE_PRIVATE_BASE) + 2);
-    mSensorInfo.typeAsString = "org.lineageos.sensor.single_touch";
+    mSensorInfo.typeAsString = "org.penguin.sensor.single_tap";
     mSensorInfo.maxRange = 2048.0f;
     mSensorInfo.resolution = 1.0f;
     mSensorInfo.power = 0;
@@ -608,6 +608,7 @@ void SingleTapSensor::run() {
             if (mPollFd < 0) {
                 mPollFd = openSysfsNode(kSingleTapPaths);
                 if (mPollFd >= 0) {
+                    (void)readBool(mPollFd);
                     mPolls[1].fd = mPollFd;
                     mPolls[1].events = POLLERR | POLLPRI;
                 } else {
