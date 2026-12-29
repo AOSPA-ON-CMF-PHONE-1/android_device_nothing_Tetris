@@ -33,6 +33,7 @@ extern int aac_vibra_performPattern(void* pattern);
 extern int aac_vibra_performHe(void* he);
 extern int aac_vibra_performHe_with_len(void* he, int32_t len);
 extern int aac_vibra_dynamic_scale(uint8_t scale);
+extern int aac_vibra_getF0(int index);
 extern int aac_vibra_setting_f0(int f0);
 extern int aac_vibra_stop(int32_t* index);
 #ifdef __cplusplus
