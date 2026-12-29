@@ -1,5 +1,13 @@
-# Camera
-/vendor/bin/hw/vendor\.noth\.hardware\.camera-service    u:object_r:mtk_hal_camera_exec:s0
+# Camera public libraries loaded directly by camera apps (SP-HAL)
+/(vendor|system/vendor)/lib64/libapu_mdw\.so                                    u:object_r:same_process_hal_file:s0
+/(vendor|system/vendor)/lib64/libapu_mdw_batch\.so                              u:object_r:same_process_hal_file:s0
+/(vendor|system/vendor)/lib64/libarcsoft_hdr_detection\.so                      u:object_r:same_process_hal_file:s0
+/(vendor|system/vendor)/lib64/libarcsoft_high_dynamic_range\.so                 u:object_r:same_process_hal_file:s0
+/(vendor|system/vendor)/lib64/libmpbase\.so                                     u:object_r:same_process_hal_file:s0
+/(vendor|system/vendor)/lib64/libnoteengine\.so                                 u:object_r:same_process_hal_file:s0
+/(vendor|system/vendor)/lib64/libportrait_repair_apu\.so                        u:object_r:same_process_hal_file:s0
+/(vendor|system/vendor)/lib64/libstmobile_rater\.so                             u:object_r:same_process_hal_file:s0
+/(vendor|system/vendor)/lib64/vendor\.mediatek\.hardware\.camera\.isphal-V1-ndk\.so u:object_r:same_process_hal_file:s0
 
 # Face unlock
 /vendor/bin/hw/android\.hardware\.biometrics\.face-service\.noth    u:object_r:hal_face_default_exec:s0
