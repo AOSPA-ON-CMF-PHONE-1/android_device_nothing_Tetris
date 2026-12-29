@@ -12,6 +12,9 @@ persist.vendor.overlay.fp_serial    u:object_r:vendor_fingerprint_prop:s0
 persist.vendor.overlay.fp_vendor    u:object_r:vendor_fingerprint_prop:s0
 
 # Power
+ro.vendor.power.laminar.           u:object_r:vendor_power_prop:s0
+vendor.power.laminar.              u:object_r:vendor_power_prop:s0
+vendor.powerhal.                   u:object_r:vendor_power_prop:s0
 vendor.touch.double_tap_to_wake    u:object_r:vendor_power_prop:s0
 
 # Tetris Parts: opt-in thermal policy, reset by init at boot.

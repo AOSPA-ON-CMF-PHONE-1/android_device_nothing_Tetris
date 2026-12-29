@@ -1,7 +1,16 @@
 allow hal_power_default vendor_sysfs_graphics:dir r_dir_perms;
 allow hal_power_default vendor_sysfs_graphics:file rw_file_perms;
+allow hal_power_default proc_gpufreqv2:dir r_dir_perms;
+allow hal_power_default sysfs_ged:dir r_dir_perms;
+allow hal_power_default sysfs_ged:file rw_file_perms;
+allow hal_power_default sysfs_devices_system_cpu:dir r_dir_perms;
+allow hal_power_default sysfs_devices_system_cpu:file rw_file_perms;
+allow hal_power_default sysfs_dvfsrc_dbg:dir r_dir_perms;
+allow hal_power_default sysfs_dvfsrc_dbg:file rw_file_perms;
+set_prop(hal_power_default, vendor_power_prop)
+get_prop(hal_power_default, vendor_power_prop)
 
-# ADPF
+# ADPF / Laminar
 typeattribute hal_power_default mlstrustedsubject;
 allow hal_power_default self:capability sys_nice;
 allow hal_power_default appdomain:process { getsched setsched };

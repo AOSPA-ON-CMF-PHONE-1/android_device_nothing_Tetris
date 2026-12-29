@@ -383,8 +383,12 @@ ro.vendor.pq.mtk_ultra_resolution_support=0
 ro.vendor.pq.mtk_video_transition=0
 ro.vendor.pref_scale_enable_cfg=1
 
-# Power
-# Keep a touch boost through the animation when display-idle events are unavailable.
+# Power (PenguinOS Rust Power HAL + Laminar ADPF)
+ro.vendor.power.laminar.blur_gpu_percent=65
+vendor.power.laminar.sf.ceiling=768
+vendor.power.laminar.hwui.ceiling=704
+vendor.power.laminar.sysui.ceiling=704
+vendor.power.laminar.game.ceiling=768
 vendor.powerhal.interaction.min=500
 vendor.powerhal.interaction.max=1500
 vendor.powerhal.interaction.offset=0
