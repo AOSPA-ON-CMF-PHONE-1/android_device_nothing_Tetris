@@ -19,8 +19,6 @@ PRODUCT_SOURCE_ROOT_DIRS += \
     -vendor/qcom/opensource/recovery-ext \
     -vendor/qcom/opensource/data-ipa-cfg-mgr \
     -vendor/qcom/opensource/thermal-hal \
-    -hardware/mediatek/aidl/gadget \
-    -hardware/mediatek/aidl/thermal \
     -hardware/qcom/bootctrl \
     -hardware/dolby/shim
 
@@ -38,8 +36,8 @@ AB_OTA_POSTINSTALL_CONFIG += \
     POSTINSTALL_OPTIONAL_system=true
 
 PRODUCT_PACKAGES += \
-    com.android.hardware.boot \
-    android.hardware.boot-service.default_recovery
+    android.hardware.boot-service.mediatek \
+    android.hardware.boot-service.mediatek_recovery
 
 PRODUCT_PACKAGES += \
     create_pl_dev \
@@ -171,6 +169,7 @@ PRODUCT_PACKAGES += \
     TetrisUdfpsIllumination
 
 PRODUCT_COPY_FILES += \
+    $(LOCAL_PATH)/configs/permissions/privapp-permissions-org.lineageos.tetris.udfps.xml:$(TARGET_COPY_OUT_SYSTEM_EXT)/etc/permissions/privapp-permissions-org.lineageos.tetris.udfps.xml \
     frameworks/native/data/etc/android.hardware.fingerprint.xml:$(TARGET_COPY_OUT_VENDOR)/etc/permissions/android.hardware.fingerprint.xml
 
 # GNSS
@@ -276,8 +275,6 @@ PRODUCT_PACKAGES += \
 
 PRODUCT_PACKAGES += \
     LineageApertureResTarget \
-    LineageSDKResTarget \
-    LineageSettingsProviderResTarget \
     LineageSettingsResTarget \
     LineageSystemUIResTarget
 
@@ -291,9 +288,11 @@ PRODUCT_PACKAGES += \
     android.hardware.fastboot-service.example_recovery \
     fastbootd
 
-# Power
+# Power (PenguinOS Rust Power HAL + Laminar + MT6878 extension)
+$(call soong_config_set,mtk_power,mode_ext,//$(LOCAL_PATH):libpower_ext_tetris)
+
 PRODUCT_PACKAGES += \
-    android.hardware.power-service.pixel-libperfmgr \
+    android.hardware.power-service.mediatek \
     vendor.mediatek.hardware.mtkpower@1.2-service.stub
 
 PRODUCT_PACKAGES += \
@@ -302,7 +301,6 @@ PRODUCT_PACKAGES += \
     libmtkperf_client
 
 PRODUCT_COPY_FILES += \
-    $(LOCAL_PATH)/configs/power/powerhint.json:$(TARGET_COPY_OUT_VENDOR)/etc/powerhint.json \
     $(LOCAL_PATH)/configs/power/task_profiles.json:$(TARGET_COPY_OUT_VENDOR)/etc/task_profiles.json
 
 # Properties
@@ -356,9 +354,6 @@ PRODUCT_COPY_FILES += \
 PRODUCT_SOONG_NAMESPACES += \
     $(LOCAL_PATH) \
     hardware/google/interfaces \
-    hardware/google/pixel/pixelstats \
-    hardware/google/pixel/power-libperfmgr \
-    hardware/google/pixel/thermal \
     hardware/mediatek \
     hardware/mediatek/libmtkperf_client \
     hardware/mediatek/wlan/wifi_hal

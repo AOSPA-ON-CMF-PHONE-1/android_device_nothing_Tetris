@@ -7,6 +7,12 @@
 $(call inherit-product, $(SRC_TARGET_DIR)/product/core_64_bit_only.mk)
 $(call inherit-product, $(SRC_TARGET_DIR)/product/full_base_telephony.mk)
 
+# AOSPA / PenguinOS feature flags (must precede aospa-target.mk)
+TARGET_BOOT_ANIMATION_RES := 1080
+TARGET_USES_BLUR := true
+TARGET_HAS_UDFPS := true
+TARGET_DISABLE_QTI_HOOKS := true
+
 # Inherit from Tetris device
 $(call inherit-product, device/nothing/Tetris/device.mk)
 
@@ -32,6 +38,3 @@ PRODUCT_BUILD_PROP_OVERRIDES += \
     SystemDevice=$(DEVICE_CODENAME) \
     SystemName=$(DEVICE_CODENAME)
 
-# Boot animation resolution.
-TARGET_BOOT_ANIMATION_RES := 1080
-TARGET_USES_BLUR := true
