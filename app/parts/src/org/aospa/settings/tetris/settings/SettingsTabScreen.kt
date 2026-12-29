@@ -26,12 +26,13 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Apps
 import androidx.compose.material.icons.rounded.AutoAwesome
-import androidx.compose.material.icons.rounded.Backup
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.Download
 import androidx.compose.material.icons.rounded.History
@@ -39,6 +40,7 @@ import androidx.compose.material.icons.rounded.Info
 import androidx.compose.material.icons.rounded.Lock
 import androidx.compose.material.icons.rounded.Science
 import androidx.compose.material.icons.rounded.Upload
+import androidx.compose.material.icons.rounded.VerifiedUser
 import androidx.compose.material.icons.rounded.Warning
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
@@ -80,17 +82,17 @@ import org.aospa.settings.tetris.ui.PartsSwitchPreference
 const val FIXED_MAINTAINER_NAME = "Anshuman X"
 
 private val TETRIS_PARTS_CHANGELOG = listOf(
-    "v3.0 — DolbyAtmos Glass UI & Complete Toolkit" to listOf(
-        "Redesigned UI with DolbyAtmos Material 3 Expressive components and Off / Frosted / Liquid glass modes",
-        "Added floating glass navigation pill (Home, Settings, and opt-in Experiment tab)",
-        "Added optional password lock, 6 colored app-drawer icons, and full JSON backup export/import",
-        "Added Experimental NoVolume left-side Wheel/Slim overlay and Dynamic Island charging pill",
-        "Added Charge Limit (via bypass node), Battery Stats & Charge Alarm (5 tones), Battery Health History",
-        "Added Speaker Cleaner (30s Water/Dust), Wi-Fi & Mobile Speed Test, System Engine with Heat Guard, Refresh Rate (Auto/60/90/120 Hz), Private DNS quick toggle, Volume Double-Press actions, Per-App & Scheduled Profiles, and Ask Tetris",
+    "v3.0 — Expressive Glass UI & Device Suite" to listOf(
+        "Redesigned interface using Material 3 Expressive components with Off, Frosted, and Liquid glass modes",
+        "Introduced floating glass navigation pill across Home, Settings, and opt-in Experiment Lab",
+        "Added optional launch password protection, 6 precision launcher icon themes, and JSON settings backup/restore",
+        "Added Experimental Lab featuring the left-edge NoVolume mixer and flicker-free Dynamic Island charging capsule",
+        "Expanded Battery tools with hardware Charge Limit, live Charging Stats, custom Charge Alarm tones, and Health History",
+        "Added Speaker Cleaner (Water/Dust), Wi-Fi & Mobile Speed Test, System Engine with Heat Guard, Refresh Rate control (Auto/60/90/120 Hz), Private DNS toggle, Volume Double-Press actions, Per-App & Scheduled Profiles, and Ask Tetris",
     ),
     "v2.6 — Hardware Control Foundation" to listOf(
-        "CPU lock, GPU control, Display legacy brightness curve, RAM manager, TCP congestion control, live Temperatures",
-        "Charge Bypass, Charge Power QS tile, Thermal control, Hero wallpaper picker, and Terms consent lifecycle",
+        "CPU frequency locking, GPU scaling, Display legacy brightness curve, Memory manager, TCP congestion control, and live Thermal sensors",
+        "Charge Bypass, Charge Power Quick Settings tile, Thermal profiles, Hero backdrop picker, and Terms consent flow",
     ),
 )
 
@@ -275,6 +277,12 @@ fun SettingsTabScreen(
                                         }
                                     }
                                 }
+                                Text(
+                                    text = colorOption.label,
+                                    style = MaterialTheme.typography.labelSmall,
+                                    fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal,
+                                    color = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+                                )
                             }
                         }
                     }
@@ -352,7 +360,7 @@ fun SettingsTabScreen(
                 PartsPreference(
                     title = "Terms & Consent",
                     summary = "Review hardware control terms and reset options",
-                    icon = Icons.Rounded.Backup,
+                    icon = Icons.Rounded.VerifiedUser,
                     onClick = onOpenTerms,
                 )
             }
@@ -370,7 +378,7 @@ fun SettingsTabScreen(
                     modifier = Modifier
                         .fillMaxWidth()
                         .padding(20.dp),
-                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalArrangement = Arrangement.spacedBy(10.dp),
                 ) {
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
@@ -389,34 +397,68 @@ fun SettingsTabScreen(
                                 tint = MaterialTheme.colorScheme.onPrimaryContainer,
                             )
                         }
-                        Column {
+                        Column(modifier = Modifier.weight(1f)) {
                             Text(
-                                text = "About Tetris Parts",
+                                text = "Tetris Parts",
                                 style = MaterialTheme.typography.titleMedium,
                                 fontWeight = FontWeight.Bold,
                             )
                             Text(
-                                text = "CMF Phone 1 (Tetris) · AOSPA / PenguinOS",
+                                text = "CMF Phone 1 (Tetris) · Paranoid Android",
                                 style = MaterialTheme.typography.bodySmall,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                             )
                         }
+                        Surface(
+                            shape = RoundedCornerShape(50),
+                            color = MaterialTheme.colorScheme.primaryContainer,
+                        ) {
+                            Text(
+                                text = "v3.0",
+                                style = MaterialTheme.typography.labelMedium,
+                                fontWeight = FontWeight.SemiBold,
+                                color = MaterialTheme.colorScheme.onPrimaryContainer,
+                                modifier = Modifier.padding(horizontal = 10.dp, vertical = 4.dp),
+                            )
+                        }
                     }
-                    Spacer(Modifier.height(4.dp))
+                    PartsGroupDivider()
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         horizontalArrangement = Arrangement.SpaceBetween,
+                        verticalAlignment = Alignment.CenterVertically,
                     ) {
                         Text(
                             text = "Maintainer",
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
+                        Surface(
+                            shape = RoundedCornerShape(50),
+                            color = MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.72f),
+                        ) {
+                            Text(
+                                text = FIXED_MAINTAINER_NAME,
+                                style = MaterialTheme.typography.labelLarge,
+                                fontWeight = FontWeight.SemiBold,
+                                color = MaterialTheme.colorScheme.onSecondaryContainer,
+                                modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp),
+                            )
+                        }
+                    }
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween,
+                    ) {
                         Text(
-                            text = FIXED_MAINTAINER_NAME,
+                            text = "Edition",
                             style = MaterialTheme.typography.bodyMedium,
-                            fontWeight = FontWeight.Bold,
-                            color = MaterialTheme.colorScheme.primary,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                        Text(
+                            text = "3.0 · Expressive Glass",
+                            style = MaterialTheme.typography.bodyMedium,
+                            fontWeight = FontWeight.Medium,
                         )
                     }
                     Row(
@@ -424,14 +466,14 @@ fun SettingsTabScreen(
                         horizontalArrangement = Arrangement.SpaceBetween,
                     ) {
                         Text(
-                            text = "Version",
+                            text = "Package",
                             style = MaterialTheme.typography.bodyMedium,
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                         Text(
-                            text = "3.0 (Dolby Glass M3E)",
-                            style = MaterialTheme.typography.bodyMedium,
-                            fontWeight = FontWeight.Medium,
+                            text = "org.aospa.settings.tetris",
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
                         )
                     }
                 }
@@ -505,7 +547,10 @@ fun SettingsTabScreen(
             icon = { Icon(Icons.Rounded.History, contentDescription = null) },
             title = { Text("Tetris Parts Changelog") },
             text = {
-                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Column(
+                    modifier = Modifier.verticalScroll(rememberScrollState()),
+                    verticalArrangement = Arrangement.spacedBy(14.dp),
+                ) {
                     TETRIS_PARTS_CHANGELOG.forEach { (version, items) ->
                         Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                             Text(

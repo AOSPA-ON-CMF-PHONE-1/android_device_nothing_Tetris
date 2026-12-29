@@ -27,6 +27,8 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.Send
+import androidx.compose.material.icons.automirrored.rounded.VolumeUp
 import androidx.compose.material.icons.rounded.AutoAwesome
 import androidx.compose.material.icons.rounded.Bolt
 import androidx.compose.material.icons.rounded.CleaningServices
@@ -35,9 +37,7 @@ import androidx.compose.material.icons.rounded.GraphicEq
 import androidx.compose.material.icons.rounded.NetworkCheck
 import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material.icons.rounded.Schedule
-import androidx.compose.material.icons.rounded.Send
 import androidx.compose.material.icons.rounded.Tune
-import androidx.compose.material.icons.rounded.VolumeUp
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.AssistChip
 import androidx.compose.material3.Button
@@ -517,7 +517,7 @@ fun ButtonActionsDialog(onDismiss: () -> Unit) {
 
     AlertDialog(
         onDismissRequest = onDismiss,
-        icon = { Icon(Icons.Rounded.VolumeUp, contentDescription = null) },
+        icon = { Icon(Icons.AutoMirrored.Rounded.VolumeUp, contentDescription = null) },
         title = { Text("Volume Double-Press Actions") },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
@@ -763,17 +763,17 @@ fun AskTetrisDialog(
     AlertDialog(
         onDismissRequest = onDismiss,
         icon = { Icon(Icons.Rounded.AutoAwesome, contentDescription = null) },
-        title = { Text("Ask Tetris (Offline Helper)") },
+        title = { Text("Ask Tetris") },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                 OutlinedTextField(
                     value = query,
                     onValueChange = { query = it },
-                    placeholder = { Text("Ask about heat, battery, 120Hz, DNS...") },
+                    placeholder = { Text("Ask about thermals, battery, 120 Hz, DNS...") },
                     singleLine = true,
                     trailingIcon = {
                         IconButton(onClick = { reply = AskTetrisEngine.answer(query, telemetry, state) }) {
-                            Icon(Icons.Rounded.Send, contentDescription = "Ask")
+                            Icon(Icons.AutoMirrored.Rounded.Send, contentDescription = "Ask")
                         }
                     },
                     shape = RoundedCornerShape(18.dp),

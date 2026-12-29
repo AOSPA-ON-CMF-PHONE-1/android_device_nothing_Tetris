@@ -166,7 +166,7 @@ fun GlassCard(
 }
 
 /**
- * DolbyAtmos-styled Material 3 Expressive scaffold shared by all Tetris Parts screens.
+ * Material 3 Expressive scaffold shared by all Tetris Parts screens.
  */
 @Composable
 fun PartsScaffold(
@@ -576,8 +576,8 @@ fun PartsMetricCard(
 }
 
 /**
- * Floating glass navigation pill matching DolbyAtmos Material 3 Expressive design.
- * Shows Home, Settings, and Experiment (only when enabled).
+ * Floating Expressive Glass navigation pill.
+ * Displays Home, Settings, and Experiment Lab (when enabled).
  */
 data class GlassNavItem(
     val id: String,

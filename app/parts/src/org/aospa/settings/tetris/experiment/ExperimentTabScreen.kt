@@ -22,12 +22,12 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.OpenInNew
+import androidx.compose.material.icons.automirrored.rounded.VolumeUp
 import androidx.compose.material.icons.rounded.BatteryChargingFull
 import androidx.compose.material.icons.rounded.BlurOn
 import androidx.compose.material.icons.rounded.Lock
-import androidx.compose.material.icons.rounded.OpenInNew
 import androidx.compose.material.icons.rounded.PlayArrow
-import androidx.compose.material.icons.rounded.VolumeUp
 import androidx.compose.material.icons.rounded.Warning
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonGroupDefaults
@@ -108,7 +108,7 @@ fun ExperimentTabScreen(contentPadding: PaddingValues) {
                             onClick = ::requestOverlayPermission,
                             shape = RoundedCornerShape(50),
                         ) {
-                            Icon(Icons.Rounded.OpenInNew, contentDescription = null)
+                            Icon(Icons.AutoMirrored.Rounded.OpenInNew, contentDescription = null)
                             Text("  Grant Overlay Permission")
                         }
                     }
@@ -122,7 +122,7 @@ fun ExperimentTabScreen(contentPadding: PaddingValues) {
                 PartsSwitchPreference(
                     title = "Enable NoVolume Overlay",
                     summary = "Floating left-edge trigger opening Media, Call, Ring, Notification, and Alarm sliders",
-                    icon = Icons.Rounded.VolumeUp,
+                    icon = Icons.AutoMirrored.Rounded.VolumeUp,
                     checked = state.noVolumeEnabled,
                     onCheckedChange = { enabled ->
                         if (enabled && !Settings.canDrawOverlays(context)) {

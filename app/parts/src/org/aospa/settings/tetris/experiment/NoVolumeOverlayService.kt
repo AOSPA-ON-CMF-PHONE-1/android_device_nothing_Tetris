@@ -11,16 +11,21 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
+import android.content.res.ColorStateList
 import android.content.res.Configuration
 import android.graphics.Color
 import android.graphics.PixelFormat
+import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
 import android.media.AudioManager
 import android.os.Build
 import android.os.IBinder
 import android.provider.Settings
+import android.transition.AutoTransition
+import android.transition.TransitionManager
 import android.util.TypedValue
 import android.view.Gravity
+import android.view.HapticFeedbackConstants
 import android.view.MotionEvent
 import android.view.View
 import android.view.WindowManager
@@ -180,10 +185,12 @@ class NoVolumeOverlayService : Service() {
             setStroke(dp(1), strokeColor)
         }
 
+        val mediumTypeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
         val handle = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             gravity = Gravity.CENTER
             background = shape
+            elevation = dp(8).toFloat()
             layoutParams = LinearLayout.LayoutParams(widthPx, heightPx)
             setPadding(dp(4), dp(8), dp(4), dp(8))
         }
@@ -191,16 +198,19 @@ class NoVolumeOverlayService : Service() {
         if (isWheel) {
             val plus = TextView(this).apply {
                 text = "+"
+                typeface = mediumTypeface
                 setTextColor(accentColor)
                 setTextSize(TypedValue.COMPLEX_UNIT_SP, 18f)
                 gravity = Gravity.CENTER
-                setOnClickListener {
+                setOnClickListener { v ->
+                    v.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
                     audioManager.adjustStreamVolume(AudioManager.STREAM_MUSIC, AudioManager.ADJUST_RAISE, 0)
                     syncStreamSliders()
                 }
             }
             val pct = TextView(this).apply {
                 text = "${mediaPercent()}%"
+                typeface = mediumTypeface
                 setTextColor(textColor)
                 setTextSize(TypedValue.COMPLEX_UNIT_SP, 11f)
                 gravity = Gravity.CENTER
@@ -208,10 +218,12 @@ class NoVolumeOverlayService : Service() {
             }
             val minus = TextView(this).apply {
                 text = "−"
+                typeface = mediumTypeface
                 setTextColor(accentColor)
                 setTextSize(TypedValue.COMPLEX_UNIT_SP, 18f)
                 gravity = Gravity.CENTER
-                setOnClickListener {
+                setOnClickListener { v ->
+                    v.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
                     audioManager.adjustStreamVolume(AudioManager.STREAM_MUSIC, AudioManager.ADJUST_LOWER, 0)
                     syncStreamSliders()
                 }
@@ -264,6 +276,10 @@ class NoVolumeOverlayService : Service() {
                 }
                 MotionEvent.ACTION_UP -> {
                     if (!dragged) {
+                        handle.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
+                        this@NoVolumeOverlayService.rootView?.let { r ->
+                            runCatching { TransitionManager.beginDelayedTransition(r, AutoTransition().apply { duration = 160L }) }
+                        }
                         expanded = !expanded
                         panelView?.visibility = if (expanded) View.VISIBLE else View.GONE
                         syncStreamSliders()
@@ -296,11 +312,13 @@ class NoVolumeOverlayService : Service() {
             setStroke(dp(1), strokeColor)
         }
 
+        val mediumTypeface = Typeface.create("sans-serif-medium", Typeface.NORMAL)
         val panel = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             background = shape
-            setPadding(dp(14), dp(12), dp(14), dp(12))
-            layoutParams = LinearLayout.LayoutParams(dp(236), LinearLayout.LayoutParams.WRAP_CONTENT).apply {
+            elevation = dp(10).toFloat()
+            setPadding(dp(16), dp(14), dp(16), dp(14))
+            layoutParams = LinearLayout.LayoutParams(dp(248), LinearLayout.LayoutParams.WRAP_CONTENT).apply {
                 marginStart = dp(8)
             }
         }
@@ -308,19 +326,26 @@ class NoVolumeOverlayService : Service() {
         val headerRow = LinearLayout(this).apply {
             orientation = LinearLayout.HORIZONTAL
             gravity = Gravity.CENTER_VERTICAL
+            setPadding(0, 0, 0, dp(4))
         }
         val title = TextView(this).apply {
-            text = "NoVolume"
+            text = "Volume Mixer"
+            typeface = Typeface.create("sans-serif-medium", Typeface.BOLD)
             setTextColor(textColor)
             setTextSize(TypedValue.COMPLEX_UNIT_SP, 14f)
             layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
         }
         val close = TextView(this).apply {
-            text = "✕"
-            setTextColor(subTextColor)
-            setTextSize(TypedValue.COMPLEX_UNIT_SP, 15f)
-            setPadding(dp(8), dp(2), dp(4), dp(2))
-            setOnClickListener {
+            text = "Done"
+            typeface = mediumTypeface
+            setTextColor(accentColor)
+            setTextSize(TypedValue.COMPLEX_UNIT_SP, 12f)
+            setPadding(dp(10), dp(4), dp(4), dp(4))
+            setOnClickListener { v ->
+                v.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
+                this@NoVolumeOverlayService.rootView?.let { r ->
+                    runCatching { TransitionManager.beginDelayedTransition(r, AutoTransition().apply { duration = 150L }) }
+                }
                 expanded = false
                 panelView?.visibility = View.GONE
             }
@@ -347,12 +372,21 @@ class NoVolumeOverlayService : Service() {
             }
             val nameTv = TextView(this).apply {
                 text = label
+                typeface = mediumTypeface
                 setTextColor(subTextColor)
                 setTextSize(TypedValue.COMPLEX_UNIT_SP, 12f)
                 layoutParams = LinearLayout.LayoutParams(0, LinearLayout.LayoutParams.WRAP_CONTENT, 1f)
+                setOnClickListener { v ->
+                    v.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
+                    val cur = audioManager.getStreamVolume(stream)
+                    val next = if (cur > 0) 0 else (maxVol / 2).coerceAtLeast(1)
+                    runCatching { audioManager.setStreamVolume(stream, next, 0) }
+                    syncStreamSliders()
+                }
             }
             val valTv = TextView(this).apply {
                 text = "${(curVol * 100) / maxVol}%"
+                typeface = mediumTypeface
                 setTextColor(accentColor)
                 setTextSize(TypedValue.COMPLEX_UNIT_SP, 12f)
             }
@@ -363,9 +397,12 @@ class NoVolumeOverlayService : Service() {
             val seek = SeekBar(this).apply {
                 max = maxVol
                 progress = curVol
+                progressTintList = ColorStateList.valueOf(accentColor)
+                thumbTintList = ColorStateList.valueOf(accentColor)
                 setOnSeekBarChangeListener(object : SeekBar.OnSeekBarChangeListener {
                     override fun onProgressChanged(sb: SeekBar?, progress: Int, fromUser: Boolean) {
                         if (fromUser) {
+                            sb?.performHapticFeedback(HapticFeedbackConstants.CLOCK_TICK)
                             runCatching { audioManager.setStreamVolume(stream, progress, 0) }
                             valTv.text = "${(progress * 100) / maxVol}%"
                             updateWheelPercent()

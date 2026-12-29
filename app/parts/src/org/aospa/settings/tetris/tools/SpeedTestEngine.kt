@@ -88,6 +88,7 @@ object SpeedTestEngine {
                 return active
             }
         }
+        @Suppress("DEPRECATION")
         return cm.allNetworks.firstOrNull { net ->
             val caps = cm.getNetworkCapabilities(net)
             caps != null && caps.hasTransport(transportCap) &&

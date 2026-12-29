@@ -38,8 +38,8 @@ import org.aospa.settings.tetris.prefs.PartsPreferences
 
 val LocalGlassStyle = staticCompositionLocalOf { GlassStyle.FROSTED }
 
-/** Expressive shape scale matching AOSPA DolbyAtmos UI conventions. */
-val DolbyExpressiveShapes = Shapes(
+/** Expressive shape scale shared across all Tetris Parts surfaces. */
+val PartsExpressiveShapes = Shapes(
     extraSmall = RoundedCornerShape(8.dp),
     small = RoundedCornerShape(12.dp),
     medium = RoundedCornerShape(18.dp),
@@ -48,7 +48,7 @@ val DolbyExpressiveShapes = Shapes(
 )
 
 /**
- * DolbyAtmos Material 3 Expressive theme with Dynamic Color (Material You), expressive spring
+ * Material 3 Expressive theme with Dynamic Color (Material You), expressive spring
  * motion scheme, and live GlassStyle propagation across all Tetris Parts screens.
  */
 @Composable
@@ -68,7 +68,7 @@ fun TetrisPartsTheme(content: @Composable () -> Unit) {
     CompositionLocalProvider(LocalGlassStyle provides state.glassStyle) {
         MaterialExpressiveTheme(
             colorScheme = colorScheme,
-            shapes = DolbyExpressiveShapes,
+            shapes = PartsExpressiveShapes,
             motionScheme = MotionScheme.expressive(),
             content = content,
         )

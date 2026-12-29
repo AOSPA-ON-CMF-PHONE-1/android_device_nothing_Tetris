@@ -6,10 +6,13 @@
 
 package org.aospa.settings.tetris
 
+import androidx.compose.animation.Crossfade
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.rounded.VolumeUp
 import androidx.compose.material.icons.filled.BatteryChargingFull
 import androidx.compose.material.icons.filled.Brightness6
 import androidx.compose.material.icons.filled.DeveloperBoard
@@ -30,7 +33,6 @@ import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material.icons.rounded.Schedule
 import androidx.compose.material.icons.rounded.Science
 import androidx.compose.material.icons.rounded.Settings
-import androidx.compose.material.icons.rounded.VolumeUp
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -160,7 +162,12 @@ fun PartsHomeScreen(onBack: () -> Unit, onNavigate: (String) -> Unit) {
             bottom = padding.calculateBottomPadding() + 104.dp,
         )
 
-        when (selectedTab) {
+        Crossfade(
+            targetState = selectedTab,
+            animationSpec = tween(durationMillis = 220),
+            label = "partsTabCrossfade",
+        ) { activeTab ->
+        when (activeTab) {
             TAB_SETTINGS -> SettingsTabScreen(
                 contentPadding = tabPadding,
                 onOpenTerms = {
@@ -286,14 +293,14 @@ fun PartsHomeScreen(onBack: () -> Unit, onNavigate: (String) -> Unit) {
                         PartsPreferenceGroup(title = "Smart & Automation") {
                             PartsPreference(
                                 title = "Ask Tetris",
-                                summary = "Offline local rule-based diagnostics & quick tips",
+                                summary = "On-device diagnostics & configuration assistant",
                                 icon = Icons.Rounded.AutoAwesome,
                                 onClick = { activeDialog = ActiveToolDialog.ASK_TETRIS },
                             )
                             PartsGroupDivider()
                             PartsPreference(
                                 title = "Per-App & Scheduled Profiles",
-                                summary = "${state.perAppProfiles.size} app rule(s) · ${state.scheduledProfiles.count { it.enabled }} active schedule(s)",
+                                summary = "${state.perAppProfiles.size} app rules · ${state.scheduledProfiles.count { it.enabled }} active schedules",
                                 icon = Icons.Rounded.Schedule,
                                 onClick = { activeDialog = ActiveToolDialog.PROFILES },
                             )
@@ -301,13 +308,14 @@ fun PartsHomeScreen(onBack: () -> Unit, onNavigate: (String) -> Unit) {
                             PartsPreference(
                                 title = "Button Actions",
                                 summary = "Vol Up: ${state.volumeUpDoubleAction.label} · Vol Down: ${state.volumeDownDoubleAction.label}",
-                                icon = Icons.Rounded.VolumeUp,
+                                icon = Icons.AutoMirrored.Rounded.VolumeUp,
                                 onClick = { activeDialog = ActiveToolDialog.BUTTON_ACTIONS },
                             )
                         }
                     }
                 }
             }
+        }
         }
     }
 
