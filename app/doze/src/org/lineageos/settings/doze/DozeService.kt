@@ -1,5 +1,6 @@
 /*
- * Copyright (C) 2021-2022 The LineageOS Project
+ * Copyright (C) 2026 Paranoid Android
+ *
  * SPDX-License-Identifier: Apache-2.0
  */
 

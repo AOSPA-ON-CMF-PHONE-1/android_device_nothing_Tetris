@@ -1,6 +1,9 @@
-/* Copyright (C) 2026 The LineageOS Project
+/*
+ * Copyright (C) 2026 Paranoid Android
+ *
  * SPDX-License-Identifier: Apache-2.0
  */
+
 package org.lineageos.settings.tetris.cpu
 
 import java.io.File

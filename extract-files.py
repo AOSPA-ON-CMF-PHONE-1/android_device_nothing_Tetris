@@ -1,6 +1,7 @@
 #!/usr/bin/env -S PYTHONPATH=../../../tools/extract-utils python3
 #
-# SPDX-FileCopyrightText: The LineageOS Project
+# Copyright (C) 2026 Paranoid Android
+#
 # SPDX-License-Identifier: Apache-2.0
 #
 

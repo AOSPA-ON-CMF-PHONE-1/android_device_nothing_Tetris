@@ -1,5 +1,9 @@
-/* SPDX-FileCopyrightText: 2026 The LineageOS Project
- * SPDX-License-Identifier: Apache-2.0 */
+/*
+ * Copyright (C) 2026 Paranoid Android
+ *
+ * SPDX-License-Identifier: Apache-2.0
+ */
+
 package org.lineageos.tetris.udfps;
 
 /** Frozen per-read compensation, derived from the stock Tetris transmission curve. */

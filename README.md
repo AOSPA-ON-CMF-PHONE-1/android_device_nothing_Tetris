@@ -34,3 +34,11 @@ syncs the Linux 6.1 kernel source, MT6878 kernel modules, and
 `manifests/tetris-kernel-platform.xml` defines that kernel source platform
 without the rest of the device manifest. The signed DTBO remains in
 `prebuilts/dtbo.img`.
+
+## Copyright
+
+```
+Copyright (C) 2026 Paranoid Android
+
+SPDX-License-Identifier: Apache-2.0
+```

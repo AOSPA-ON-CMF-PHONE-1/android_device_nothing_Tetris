@@ -1,8 +1,7 @@
 /*
- * SPDX-FileCopyrightText: 2026 The LineageOS Project
- * SPDX-License-Identifier: Apache-2.0
+ * Copyright (C) 2026 Paranoid Android
  *
- * Shared "Material Expressive 3" building blocks used by every screen.
+ * SPDX-License-Identifier: Apache-2.0
  */
 
 package org.lineageos.settings.tetris.ui
