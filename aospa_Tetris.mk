@@ -13,6 +13,10 @@ TARGET_USES_BLUR := true
 TARGET_HAS_UDFPS := true
 TARGET_DISABLE_QTI_HOOKS := true
 
+# Organization Live Updates device-tree metadata (owner stays independent in vendor/aospa)
+DOLBY_DEVICE_MAINTAINER := Anshuman Ahirwar
+DOLBY_DEVICE_NAME := CMF Phone 1
+
 # Inherit from Tetris device
 $(call inherit-product, device/nothing/Tetris/device.mk)
 

@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+     Copyright (C) 2026 Paranoid Android
+     SPDX-License-Identifier: Apache-2.0
+
+     Device-tree overridable maintainer and device display name defaults.
+     In AOSPA builds, device trees configure DOLBY_DEVICE_MAINTAINER and DOLBY_DEVICE_NAME
+     without modifying application source code and without affecting owner identity.
+-->
+<resources>
+    <string name="dolby_device_maintainer" translatable="false"></string>
+    <string name="dolby_device_name" translatable="false"></string>
+</resources>

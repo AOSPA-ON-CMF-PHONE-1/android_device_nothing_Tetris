@@ -1,0 +1,99 @@
+//
+// Copyright (C) 2026 Paranoid Android
+//
+// SPDX-License-Identifier: Apache-2.0
+//
+
+android_app {
+    name: "OrgUpdates",
+
+    srcs: [
+        "app/src/main/kotlin/**/*.kt",
+        "core/src/main/kotlin/**/*.kt",
+        "device-config/src/main/kotlin/**/*.kt",
+        "domain/src/main/kotlin/**/*.kt",
+        "network/src/main/kotlin/**/*.kt",
+        "data/src/main/kotlin/**/*.kt",
+        "repository/src/main/kotlin/**/*.kt",
+        "ui/src/main/kotlin/**/*.kt",
+    ],
+
+    resource_dirs: ["app/src/main/res"],
+    manifest: "app/src/main/AndroidManifest.xml",
+
+    sdk_version: "current",
+    min_sdk_version: "34",
+    target_sdk_version: "36",
+    system_ext_specific: true,
+
+    plugins: [
+        "androidx.room_room-compiler-plugin",
+    ],
+
+    kotlin_plugins: [
+        "kotlin-serialize-compiler-plugin",
+    ],
+
+    static_libs: [
+        "androidx.activity_activity-compose",
+        "androidx.compose.animation_animation",
+        "androidx.compose.animation_animation-core",
+        "androidx.compose.foundation_foundation",
+        "androidx.compose.foundation_foundation-layout",
+        "androidx.compose.material_material-icons-core",
+        "androidx.compose.material_material-icons-extended",
+        "androidx.compose.material_material-ripple",
+        "androidx.compose.material3_material3",
+        "androidx.compose.runtime_runtime",
+        "androidx.compose.runtime_runtime-annotation",
+        "androidx.compose.runtime_runtime-saveable",
+        "androidx.compose.ui_ui",
+        "androidx.compose.ui_ui-geometry",
+        "androidx.compose.ui_ui-graphics",
+        "androidx.compose.ui_ui-text",
+        "androidx.compose.ui_ui-unit",
+        "androidx.compose.ui_ui-util",
+        "androidx.core_core-ktx",
+        "androidx.datastore_datastore",
+        "androidx.datastore_datastore-core",
+        "androidx.datastore_datastore-preferences",
+        "androidx.lifecycle_lifecycle-runtime",
+        "androidx.lifecycle_lifecycle-runtime-compose",
+        "androidx.lifecycle_lifecycle-runtime-ktx",
+        "androidx.lifecycle_lifecycle-viewmodel-compose",
+        "androidx.lifecycle_lifecycle-viewmodel-ktx",
+        "androidx.lifecycle_lifecycle-viewmodel-savedstate",
+        "androidx.navigation_navigation-compose",
+        "androidx.room_room-runtime",
+        "androidx.room_room-ktx",
+        "androidx.savedstate_savedstate",
+        "androidx.savedstate_savedstate-compose",
+        "androidx.sqlite_sqlite",
+        "androidx.sqlite_sqlite-framework",
+        "androidx.work_work-runtime-ktx",
+        "Updater_com.squareup.okhttp3_okhttp",
+        "kotlin-stdlib",
+        "kotlinx_coroutines_android",
+        "kotlinx_serialization_json",
+    ],
+
+    optimize: {
+        optimize: true,
+        proguard_flags_files: ["app/proguard-rules.pro"],
+        shrink_resources: true,
+    },
+}
+
+java_test_host {
+    name: "OrgUpdatesUnitTests",
+    srcs: [
+        "domain/src/main/kotlin/**/*.kt",
+        "device-config/src/main/kotlin/com/anshuman/aospa/orgupdate/deviceconfig/OrgConfigResolver.kt",
+        "domain/src/test/kotlin/**/*.kt",
+    ],
+    static_libs: [
+        "junit",
+        "kotlin-stdlib",
+    ],
+    test_suites: ["general-tests"],
+}

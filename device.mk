@@ -146,6 +146,9 @@ PRODUCT_PACKAGES += \
 PRODUCT_PACKAGES += \
     TetrisParts
 
+# Organization & ROM Live Updates system app (maintained strictly inside device tree)
+$(call inherit-product, device/nothing/Tetris/org_updates.mk)
+
 # DRM
 PRODUCT_PACKAGES += \
     com.android.hardware.drm.clearkey

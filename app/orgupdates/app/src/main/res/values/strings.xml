@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+     Copyright (C) 2026 Paranoid Android
+     SPDX-License-Identifier: Apache-2.0
+-->
+<resources>
+    <string name="app_name">Org Updates</string>
+    <string name="settings_summary">Live organization commits, ROM updates &amp; repositories</string>
+
+    <!--
+        Permanent Organization Owner & GitHub Org defaults.
+        In AOSPA ROM builds, these can be set at ROM/org level via DOLBY_GITHUB_ORG,
+        DOLBY_OWNER_NAME, DOLBY_OWNER_GITHUB, and DOLBY_OWNER_BIO, and are NEVER replaced
+        by device-tree maintainer variables.
+    -->
+    <string name="dolby_github_org" translatable="false">AOSPA-ON-CMF-PHONE-1</string>
+    <string name="dolby_owner_name" translatable="false">Anshuman Ahirwar</string>
+    <string name="dolby_owner_github" translatable="false">https://github.com/AOSPA-ON-CMF-PHONE-1</string>
+    <string name="dolby_owner_bio" translatable="false">Organization Owner maintaining AOSPA ROM builds, kernels, and open-source device trees.</string>
+    <string name="dolby_project_description" translatable="false">Live GitHub organization, ROM, and repository commit tracker built for AOSPA.</string>
+</resources>
