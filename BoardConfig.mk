@@ -235,6 +235,9 @@ WIFI_FEATURE_SUPPLICANT_11AX := true
 # Inherit the proprietary files BoardConfig
 include vendor/nothing/Tetris/BoardConfigVendor.mk
 
+# Nothing Camera sepolicy (standalone vendor/nothing/camera)
+-include vendor/nothing/camera/camera-board.mk
+
 # AOSPA: framework matrix entries for HALs only Lineage's matrix lists
 DEVICE_FRAMEWORK_COMPATIBILITY_MATRIX_FILE += $(DEVICE_PATH)/configs/vintf/framework_compatibility_matrix_aospa.xml
 

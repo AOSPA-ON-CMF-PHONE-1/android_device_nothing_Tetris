@@ -406,6 +406,9 @@ PRODUCT_COPY_FILES += \
 # Inherit the proprietary files makefile
 $(call inherit-product, vendor/nothing/Tetris/Tetris-vendor.mk)
 
+# Nothing Camera (standalone vendor/nothing/camera)
+$(call inherit-product-if-exists, vendor/nothing/camera/camera.mk)
+
 # BCR
 $(call inherit-product, vendor/bcr/bcr.mk)
 
