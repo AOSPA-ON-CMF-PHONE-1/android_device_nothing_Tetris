@@ -328,7 +328,7 @@ $(call inherit-product, frameworks/native/build/phone-xhdpi-6144-dalvik-heap.mk)
 # Sensors
 PRODUCT_PACKAGES += \
     android.hardware.sensors-service.multihal \
-    android.hardware.sensors@2.0-subhal-impl-1.0 \
+    sensors.mtk.subhal \
     sensors.nothing
 
 PRODUCT_COPY_FILES += \
