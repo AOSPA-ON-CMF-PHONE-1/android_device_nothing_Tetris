@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-package org.lineageos.settings.tetris
+package org.aospa.settings.tetris
 
 /** Records screen input; it does not emulate Compose or its saveable-state registry. */
 object ScreenProbe {

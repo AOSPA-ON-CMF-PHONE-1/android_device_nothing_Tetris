@@ -1,15 +1,15 @@
 // SPDX-License-Identifier: Apache-2.0
-package org.lineageos.settings.tetris
+package org.aospa.settings.tetris
 
 import android.content.Intent
 import android.os.Bundle
 import android.os.UserHandle
 import android.widget.Toast
 import androidx.activity.ComponentActivity
-import org.lineageos.settings.tetris.consent.TermsConsent
-import org.lineageos.settings.tetris.consent.TermsActivity
+import org.aospa.settings.tetris.consent.TermsConsent
+import org.aospa.settings.tetris.consent.TermsActivity
 
-private const val PAGE = "org.lineageos.settings.tetris.PAGE"
+private const val PAGE = "org.aospa.settings.tetris.PAGE"
 private const val PENDING_REVIEW = "pending_review"
 private const val proposalKey = "proposal_id"
 private val pages = listOf("cpu", "gpu", "memory", "battery", "temperature", "network", "display")
@@ -36,7 +36,7 @@ private fun child(route: String?, review: String? = null, saved: Bundle? = null)
     render()
 }
 private fun request(id: String? = null) = Intent().apply {
-    action = "org.lineageos.settings.tetris.OPEN_ADAPTIVE"
+    action = "org.aospa.settings.tetris.OPEN_ADAPTIVE"
     data = "tetris-parts://adaptive/${id ?: "monitor"}"
     addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP or Intent.FLAG_ACTIVITY_SINGLE_TOP)
     if (id != null) putExtra(proposalKey, id)

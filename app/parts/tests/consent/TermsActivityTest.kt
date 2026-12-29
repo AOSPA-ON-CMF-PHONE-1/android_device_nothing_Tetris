@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-package org.lineageos.settings.tetris.consent
+package org.aospa.settings.tetris.consent
 
 import android.app.StatusBarManager
 import android.os.Bundle
@@ -7,7 +7,7 @@ import android.os.SystemClock
 import android.os.UserHandle
 import android.view.WindowInsets
 import android.widget.Toast
-import org.lineageos.settings.tetris.PartsActivity
+import org.aospa.settings.tetris.PartsActivity
 import java.util.concurrent.CountDownLatch
 
 private var checks = 0

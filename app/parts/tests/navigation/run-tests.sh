@@ -4,7 +4,7 @@ set -euo pipefail
 
 test_dir=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
 tree_root=$(cd -- "$test_dir/../../../../../../.." && pwd)
-source_file="$test_dir/../../src/org/lineageos/settings/tetris/PartsActivity.kt"
+source_file="$test_dir/../../src/org/aospa/settings/tetris/PartsActivity.kt"
 test_output=$(mktemp -d "${TMPDIR:-/tmp}/tetris-navigation-tests.XXXXXX")
 trap 'rm -rf -- "$test_output"' EXIT
 java_root=${JAVA_HOME:-$tree_root/prebuilts/jdk/jdk21/linux-x86}

@@ -4,7 +4,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-package org.lineageos.settings.tetris.network
+package org.aospa.settings.tetris.network
 
 import android.telephony.CellInfo
 import android.telephony.CellSignalStrengthLte

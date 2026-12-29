@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-package org.lineageos.settings.tetris.consent
+package org.aospa.settings.tetris.consent
 
 import android.app.ActivityManager
 import android.app.KeyguardManager
@@ -152,7 +152,7 @@ fun main() {
         check(context.starts.isEmpty())
         check(jobs.jobs.values.single().uris.toSet() == setOf(provisionedUri, setupUri))
         check(context.contentResolver.observers.map { it.first }.toSet() == setOf(provisionedUri, setupUri))
-        check(jobs.namespace == "org.lineageos.settings.tetris.consent")
+        check(jobs.namespace == "org.aospa.settings.tetris.consent")
         TermsLifecycle.refresh(context, true)
         check(jobs.schedules == 1 && context.contentResolver.observers.size == 2)
         oneUnlockReceiver(context)

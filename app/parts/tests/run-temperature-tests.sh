@@ -13,9 +13,9 @@ if [[ ! -f "$framework_jar" ]]; then
     exit 1
 fi
 JAVA_HOME="$java_root" "$tree_root/external/kotlinc/bin/kotlinc" \
-    "$test_dir/../src/org/lineageos/settings/tetris/temperature/TemperatureRepository.kt" \
+    "$test_dir/../src/org/aospa/settings/tetris/temperature/TemperatureRepository.kt" \
     "$test_dir/TemperatureValuesTest.kt" \
     -classpath "$framework_jar:$tree_root/prebuilts/sdk/current/public/android.jar" \
     -include-runtime -d "$test_output/temperature-tests.jar"
 "$java_root/bin/java" -cp "$test_output/temperature-tests.jar:$framework_jar" \
-    org.lineageos.settings.tetris.temperature.TemperatureValuesTestKt
+    org.aospa.settings.tetris.temperature.TemperatureValuesTestKt

@@ -4,7 +4,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-package org.lineageos.settings.tetris.network
+package org.aospa.settings.tetris.network
 
 import java.io.IOException
 import java.util.concurrent.CountDownLatch

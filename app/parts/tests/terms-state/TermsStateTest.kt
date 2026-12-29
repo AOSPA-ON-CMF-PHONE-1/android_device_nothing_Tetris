@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: Apache-2.0
-package org.lineageos.settings.tetris.consent
+package org.aospa.settings.tetris.consent
 import android.content.Context
 import android.os.SystemProperties
 import android.os.UserHandle
-import org.lineageos.settings.tetris.network.TcpControlSession
+import org.aospa.settings.tetris.network.TcpControlSession
 private var cases = 0
 private fun test(name: String, body: (Context)->Unit) {
     SystemProperties.values.clear(); SystemProperties.fail = false; UserHandle.user = 0

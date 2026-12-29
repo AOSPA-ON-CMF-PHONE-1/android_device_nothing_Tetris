@@ -4,7 +4,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-package org.lineageos.settings.tetris.temperature
+package org.aospa.settings.tetris.temperature
 
 import android.os.Temperature
 

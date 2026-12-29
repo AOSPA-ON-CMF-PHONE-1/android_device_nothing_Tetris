@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: Apache-2.0
-package org.lineageos.settings.tetris.consent
+package org.aospa.settings.tetris.consent
 
 import android.content.Context
 import java.util.concurrent.CountDownLatch

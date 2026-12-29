@@ -3,7 +3,7 @@
 set -euo pipefail
 test_dir=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
 tree_root=$(cd -- "$test_dir/../../../../../../.." && pwd)
-source_dir="$test_dir/../../src/org/lineageos/settings/tetris/consent"
+source_dir="$test_dir/../../src/org/aospa/settings/tetris/consent"
 test_output=$(mktemp -d "${TMPDIR:-/tmp}/tetris-terms-activity.XXXXXX")
 trap 'rm -rf -- "$test_output"' EXIT
 java_root=${JAVA_HOME:-$tree_root/prebuilts/jdk/jdk21/linux-x86}
@@ -13,4 +13,4 @@ JAVA_HOME="$java_root" "$tree_root/external/kotlinc/bin/kotlinc" \
     "$test_dir"/activity-stubs/*.kt "$test_dir/TermsActivityTest.kt" \
     -classpath "$coroutines" -nowarn -include-runtime -d "$test_output/activity-tests.jar"
 "$java_root/bin/java" -cp "$test_output/activity-tests.jar:$coroutines" \
-    org.lineageos.settings.tetris.consent.TermsActivityTestKt
+    org.aospa.settings.tetris.consent.TermsActivityTestKt

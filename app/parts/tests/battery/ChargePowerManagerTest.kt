@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: Apache-2.0 */
-package org.lineageos.settings.tetris.battery
+package org.aospa.settings.tetris.battery
 
-import org.lineageos.settings.tetris.consent.PartsControlGate
+import org.aospa.settings.tetris.consent.PartsControlGate
 
 private class PowerPort : ChargePowerPort {
     var saved = 0

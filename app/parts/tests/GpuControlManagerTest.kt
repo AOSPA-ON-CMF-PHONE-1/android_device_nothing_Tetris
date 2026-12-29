@@ -4,7 +4,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-package org.lineageos.settings.tetris.gpu
+package org.aospa.settings.tetris.gpu
 
 import java.io.File
 import java.io.IOException
@@ -281,7 +281,7 @@ fun main() {
         check(d.manager().setFrequencyRange(500000, 900000).successful && d.writes.isEmpty())
     }
     run("closed consent rejects a queued application GPU operation") { _ ->
-        org.lineageos.settings.tetris.consent.PartsControlGate.allowed = false
+        org.aospa.settings.tetris.consent.PartsControlGate.allowed = false
         var called = false
         val result = GpuControlSession.manual { called = true; GpuResult() }
         check(!called && result.failure == GpuFailure.UNAVAILABLE)

@@ -30,7 +30,7 @@ android_app {
         "SpaLib",
     ],
     required: [
-        "privapp-permissions-org.lineageos.settings.tetris.xml",
+        "privapp-permissions-org.aospa.settings.tetris.xml",
         "init.tetris_parts_cpu.rc",
         "init.tetris_parts_gpu.rc",
         "init.tetris_parts_charging.rc",
@@ -42,8 +42,8 @@ android_app {
 }
 
 prebuilt_etc {
-    name: "privapp-permissions-org.lineageos.settings.tetris.xml",
-    src: "permissions/privapp-permissions-org.lineageos.settings.tetris.xml",
+    name: "privapp-permissions-org.aospa.settings.tetris.xml",
+    src: "permissions/privapp-permissions-org.aospa.settings.tetris.xml",
     sub_dir: "permissions",
     system_ext_specific: true,
 }
@@ -93,10 +93,10 @@ prebuilt_etc {
 java_test_host {
     name: "TetrisPartsFeaturesTest",
     srcs: [
-        "src/org/lineageos/settings/tetris/prefs/PartsSettingsModels.kt",
-        "src/org/lineageos/settings/tetris/battery/ChargeLimitDecisionEngine.kt",
-        "src/org/lineageos/settings/tetris/smart/AskTetrisEngine.kt",
-        "src/org/lineageos/settings/tetris/smart/ProfileScheduleEvaluator.kt",
+        "src/org/aospa/settings/tetris/prefs/PartsSettingsModels.kt",
+        "src/org/aospa/settings/tetris/battery/ChargeLimitDecisionEngine.kt",
+        "src/org/aospa/settings/tetris/smart/AskTetrisEngine.kt",
+        "src/org/aospa/settings/tetris/smart/ProfileScheduleEvaluator.kt",
         "tests/TetrisPartsFeaturesTest.kt",
     ],
     static_libs: [

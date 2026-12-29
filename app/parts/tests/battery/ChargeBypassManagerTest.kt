@@ -1,11 +1,11 @@
 /* SPDX-License-Identifier: Apache-2.0 */
-package org.lineageos.settings.tetris.battery
+package org.aospa.settings.tetris.battery
 
 import java.io.IOException
 import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
 import kotlin.concurrent.thread
-import org.lineageos.settings.tetris.consent.PartsControlGate
+import org.aospa.settings.tetris.consent.PartsControlGate
 
 private fun status(requested: Boolean = false, online: Boolean = true, active: Boolean = false,
     powerPath: Boolean = true, charging: Boolean = !active, error: Int = 0): String =

@@ -13,10 +13,10 @@ if [[ ! -f "$framework_jar" ]]; then
     exit 1
 fi
 JAVA_HOME="$java_root" "$tree_root/external/kotlinc/bin/kotlinc" \
-    "$test_dir/../../src/org/lineageos/settings/tetris/network/NetworkModels.kt" \
-    "$test_dir/../../src/org/lineageos/settings/tetris/network/NetworkRepository.kt" \
+    "$test_dir/../../src/org/aospa/settings/tetris/network/NetworkModels.kt" \
+    "$test_dir/../../src/org/aospa/settings/tetris/network/NetworkRepository.kt" \
     "$test_dir/NetworkTelemetryTest.kt" \
     -classpath "$framework_jar:$tree_root/prebuilts/sdk/current/public/android.jar" \
     -include-runtime -d "$test_output/network-tests.jar"
 "$java_root/bin/java" -cp "$test_output/network-tests.jar:$framework_jar:$tree_root/prebuilts/sdk/current/public/android.jar" \
-    org.lineageos.settings.tetris.network.NetworkTelemetryTestKt
+    org.aospa.settings.tetris.network.NetworkTelemetryTestKt

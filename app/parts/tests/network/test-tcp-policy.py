@@ -28,7 +28,7 @@ def require(condition, description):
         raise SystemExit("FAIL: " + description)
 
 
-source = parts / "src/org/lineageos/settings/tetris/network"
+source = parts / "src/org/aospa/settings/tetris/network"
 manager = (source / "TcpControlManager.kt").read_text()
 session = (source / "TcpControlSession.kt").read_text()
 policy_dir = device / "sepolicy/private"

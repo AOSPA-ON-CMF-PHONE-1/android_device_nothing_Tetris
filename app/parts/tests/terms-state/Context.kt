@@ -25,7 +25,7 @@ class Preferences {
 }
 class Context {
     val packageManager = PackageManager()
-    val packageName = "org.lineageos.settings.tetris"
+    val packageName = "org.aospa.settings.tetris"
     val prefs = Preferences()
     fun createDeviceProtectedStorageContext() = this
     fun getSharedPreferences(name: String, mode: Int) = prefs

@@ -1,8 +1,8 @@
 /* SPDX-License-Identifier: Apache-2.0 */
-package org.lineageos.settings.tetris.display
+package org.aospa.settings.tetris.display
 
 import android.os.SystemProperties
-import org.lineageos.settings.tetris.consent.PartsControlGate
+import org.aospa.settings.tetris.consent.PartsControlGate
 
 fun main() {
     check(!DisplayRepository.isRebootRequired())

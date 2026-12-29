@@ -4,7 +4,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-package org.lineageos.settings.tetris.cpu
+package org.aospa.settings.tetris.cpu
 
 import java.io.File
 import java.nio.file.Files

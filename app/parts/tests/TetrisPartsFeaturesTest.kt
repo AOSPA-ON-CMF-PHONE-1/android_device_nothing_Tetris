@@ -4,7 +4,7 @@
  * SPDX-License-Identifier: Apache-2.0
  */
 
-package org.lineageos.settings.tetris
+package org.aospa.settings.tetris
 
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -12,24 +12,24 @@ import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
-import org.lineageos.settings.tetris.battery.ChargeLimitDecisionEngine
-import org.lineageos.settings.tetris.prefs.AppIconColor
-import org.lineageos.settings.tetris.prefs.ChargeTone
-import org.lineageos.settings.tetris.prefs.GlassStyle
-import org.lineageos.settings.tetris.prefs.NoVolumeStyle
-import org.lineageos.settings.tetris.prefs.OverlayTheme
-import org.lineageos.settings.tetris.prefs.PartsBackupCodec
-import org.lineageos.settings.tetris.prefs.PartsSettingsState
-import org.lineageos.settings.tetris.prefs.PasswordHasher
-import org.lineageos.settings.tetris.prefs.PerAppProfile
-import org.lineageos.settings.tetris.prefs.ProfilePreset
-import org.lineageos.settings.tetris.prefs.RefreshRateMode
-import org.lineageos.settings.tetris.prefs.ScheduledProfile
-import org.lineageos.settings.tetris.prefs.VolumeDoubleAction
-import org.lineageos.settings.tetris.smart.AskTetrisAction
-import org.lineageos.settings.tetris.smart.AskTetrisEngine
-import org.lineageos.settings.tetris.smart.AskTetrisTelemetry
-import org.lineageos.settings.tetris.smart.ProfileScheduleEvaluator
+import org.aospa.settings.tetris.battery.ChargeLimitDecisionEngine
+import org.aospa.settings.tetris.prefs.AppIconColor
+import org.aospa.settings.tetris.prefs.ChargeTone
+import org.aospa.settings.tetris.prefs.GlassStyle
+import org.aospa.settings.tetris.prefs.NoVolumeStyle
+import org.aospa.settings.tetris.prefs.OverlayTheme
+import org.aospa.settings.tetris.prefs.PartsBackupCodec
+import org.aospa.settings.tetris.prefs.PartsSettingsState
+import org.aospa.settings.tetris.prefs.PasswordHasher
+import org.aospa.settings.tetris.prefs.PerAppProfile
+import org.aospa.settings.tetris.prefs.ProfilePreset
+import org.aospa.settings.tetris.prefs.RefreshRateMode
+import org.aospa.settings.tetris.prefs.ScheduledProfile
+import org.aospa.settings.tetris.prefs.VolumeDoubleAction
+import org.aospa.settings.tetris.smart.AskTetrisAction
+import org.aospa.settings.tetris.smart.AskTetrisEngine
+import org.aospa.settings.tetris.smart.AskTetrisTelemetry
+import org.aospa.settings.tetris.smart.ProfileScheduleEvaluator
 
 class TetrisPartsFeaturesTest {
 
